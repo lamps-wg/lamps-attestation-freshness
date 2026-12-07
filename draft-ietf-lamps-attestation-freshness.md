@@ -133,67 +133,27 @@ Attestation for inclusion in a CSR.
 
 --- middle
 
-
 # Introduction {#Introduction}
 
-{{I-D.ietf-lamps-csr-attestation}} specifies how Attestation, as defined in
-the RATS Architecture {{RFC9334}}, can be conveyed in a Certificate Signing
-Request (CSR) using PKCS#10 {{RFC2986}} or the Certificate Request Message
-Format (CRMF) {{RFC4211}}. The RATS Architecture calls for establishing the
-freshness of Attestation, see {{Section 10 of RFC9334}}. A common method for
-establishing freshness is the use of nonces. Such nonces must be provided by
-the Relying Party and included in the Attestation.
+{{I-D.ietf-lamps-csr-attestation}} specifies how attestation statements can be conveyed in a Certificate Signing Request (CSR) using PKCS#10 {{RFC2986}} or the Certificate Request Message Format (CRMF) {{RFC4211}}. These statements can contain Evidence, Endorsements, or Attestation Results, as described in the RATS Architecture {{RFC9334}}.
 
-This document addresses the need of the CA/RA acting as Relying Party, and
-potentially also as Verifyer, to ensure that the Attestation contained in the
-CSR is up to date. {{I-D.ietf-lamps-csr-attestation}} describes how a CSR can
-include the "conceptual messages" Evidence, Endorsement, and Attestation Results
-as Attestation. In particular, Evidence and Attestation Results should be up to
-date.
+During certificate enrollment, a Certification Authority or Registration Authority (CA/RA) acts as a Relying Party that uses attestation information to support its certificate issuance decision. When Evidence is conveyed in a CSR, it is appraised by a Verifier, which may be co-located with the CA/RA. When an Attestation Result is conveyed, the CA/RA evaluates that result according to its appraisal policy. In either case, the CA/RA may require the attestation information to satisfy freshness requirements applicable to the current certificate enrollment transaction.
 
-{{Section 5 of RFC9334}} describes the background check model and the passport
-model. In both cases, the CA/RA (Relying Party) is interested in the freshness of
-the Attestation. {{Section 10.1 of RFC9334}} describes the use of nonces to
-demonstrate the freshness of Attestation. To ensure this freshness, this document
-offers the end entity with the nonceRequest and nonceResponse messages the ability
-to request a nonce from the CA/RA (Relying Party) within the certificate lifecycle
-management protocols CMP {{RFC9810}}, EST {{RFC7030}}, and CMC {{RFC10002}} and
-use it to create the Attestation that it inserts into the CSR.
+{{Section 10 of RFC9334}} describes several mechanisms for establishing the freshness of Evidence and Attestation Results, including timestamps, nonces, and epoch identifiers. A nonce-based mechanism allows an appraising entity to associate the production of Evidence or an Attestation Result with a particular challenge. However, establishing the freshness of Evidence or an Attestation Result does not necessarily establish the recency of each individual claim contained in it.
 
-In the background check model, Evidence is transmitted in the CSR. The Attester
-on the end entity can directly use the nonce received from the CA/RA (Relying
-Party) when generating the Evidence. The CA/RA (Relying Party) can either check
-the freshness of the Evidence itself or pass the nonce along with the Evidence
-to the Verifier for verification.
+{{Section 5 of RFC9334}} describes two attestation models: the background-check model and the passport model. In the background-check model, Evidence is conveyed to the CA/RA and appraised by a Verifier. A nonce provided by the CA/RA can be used by the Attester when producing Evidence. In the passport model, the CA/RA receives an Attestation Result produced by a Verifier. Freshness of this result can be established using different mechanisms, including timestamps or nonces. When a nonce provided by the CA/RA is used, the applicable attestation technology needs to support a verifiable binding between that nonce and the Attestation Result.
 
-In the passport model, an Attestation Result is included in the CSR. The Attester
-on the end entity can transfer the nonce along with the Evidence to the Verifier.
-The Verifier must then use the nonce when generating the Attestation Result. The
-CA/RA (Relying Party) can then check the freshness of the Attestation Result
-contained in the CSR.
+This document specifies how an end entity can request a nonce from a CA/RA using certificate lifecycle management protocols, namely CMP {{RFC9810}}, EST {{RFC7030}}, and CMC {{RFC10002}}. The nonce request and response messages can be used to obtain a nonce for the production of Evidence or Attestation Results, depending on the applicable attestation model and technology.
 
-How the Verifier's need for the evidence to be up-to-date can be met is
-out-of-scope of this document. How communication between Relying Party and
-Verifier takes place in the background check model and between Attester and
-Verifier in the passport model is also out-of-scope.
+The specification defines the transport of the nonce and optional attestation-type-specific information. It does not define how nonces are incorporated into Evidence or Attestation Results, how the corresponding freshness checks are performed, or how the underlying attestation protocols operate.
 
-This document describes how an end entity can request a nonce from an RA/CA
-using CMP, EST, and CMC.
+The following topics are outside the scope of this document and are either covered by other specifications or left to implementations and deployments:
 
-The following topics are out of scope for this document and either covered
-in other specifications or are implementation or deployment details:
-
-- whether a CSR requires one or more nonces,
-- how the end entity forwards the nonce to the Attester,
-- in the background check model, whether the RA/CA or the Verifier generates the
-nonce,
-- in the passport model, whether the end entity forwards the nonce received from
-the CA/RA to the Attester for Evidence generation, and/or whether the end entity
-provides the nonce along with the Evidence to the Verifier,
-- how Relying Party communicates to the Verifier in the background check model
-and how end entity communicates with Attester and Verifier in the passport
-model, and
-- other methods for establishing freshness.
+- Whether a CSR requires one or more nonces.
+- How the end entity conveys a received nonce to an Attester or Verifier.
+- Whether the CA/RA generates a nonce locally or obtains it from a Verifier.
+- How the CA/RA communicates with the Verifier in the background-check model and how the end entity communicates with the Attester and Verifier in the passport model.
+- The definition of other freshness mechanisms, such as timestamp-based or epoch-based freshness.
 
 # Terminology and Requirements Language
 
