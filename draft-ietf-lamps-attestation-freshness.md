@@ -117,19 +117,11 @@ informative:
 
 --- abstract
 
-When an end entity includes attestation statements in a Certificate Signing
-Request (CSR), the freshness of the conveyed Attestation often needs to be
-established. A common mechanism is a nonce that is obtained from a Relying
-Party and included in the Attestation.
+Attestation statements included in a Certificate Signing Request (CSR) may convey Evidence or Attestation Results. During certificate enrollment, a Certification Authority or Registration Authority (CA/RA), acting as a Relying Party, may need to determine whether the conveyed attestation information satisfies its freshness requirements.
 
-This document specifies how an end entity requests such an attestation
-freshness nonce from a Certification Authority or Registration Authority (CA/RA)
-when using certificate lifecycle management protocols.
-It defines message formats and protocol bindings for the conveyance of nonce
-request and response messages in the Certificate Management Protocol (CMP),
-Enrollment over Secure Transport (EST), and Certificate Management over CMS
-(CMC), including optional type-specific information needed to produce fresh
-Attestation for inclusion in a CSR.
+One mechanism for establishing freshness is the use of nonces. Depending on the attestation model and the underlying attestation technology, a nonce provided by the CA/RA can be used to establish the freshness of Evidence or Attestation Results.
+
+This document specifies how an end entity requests such a nonce from a CA/RA using certificate lifecycle management protocols. It defines nonce request and response message formats and their protocol bindings for the Certificate Management Protocol (CMP), Enrollment over Secure Transport (EST), and Certificate Management over CMS (CMC), including optional attestation-type-specific information.
 
 --- middle
 
