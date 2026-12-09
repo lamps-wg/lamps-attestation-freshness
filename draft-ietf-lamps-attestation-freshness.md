@@ -201,17 +201,17 @@ with information specific to the generation of the Evidence.
 
 The nonce response message has the following fields:
 
-- `nonce`: This field MUST contain the nonce if the RA/CA is able and willing to
-  provide it. If a specific length was requested, the RA/CA SHOULD provide a
-  nonce of that size. If the RA/CA doesn't need a proof of freshness, the nonce MUST be zero-length.
-- `expiry`: In this OPTIONAL field, the RA/CA can indicate in seconds, as a
-  non-negative integer value, how long it expects the nonce to remain acceptable;
-  the response therefore needs to be conveyed promptly. The field is only a hint
-  to the end entity about how long the RA/CA (and possibly the Verifier)
-  anticipate storing state. If this field is absent, no indication about the
-  expected lifetime of the nonce is provided. An end entity MAY send Evidence
-  containing this nonce even after the indicated period has elapsed. It is then
-  up to the RA/CA to decide whether to accept the Evidence.
+- `nonce`: When the RA/CA provides a nonce in this field, it MUST contain
+  the nonce. If the end entity requested a specific nonce length, the RA/CA
+  SHOULD provide a nonce of that length. The field MUST be zero-length when
+  the RA/CA does not require proof of freshness or conveys a type-specific
+  freshness challenge as specified in {{cmp-type-specific-challenge}}.
+- `expiry`: In this OPTIONAL field, the RA/CA can indicate, as a non-negative
+  integer, how many seconds it expects the nonce or type-specific freshness
+  challenge to remain acceptable. The field is a hint about the expected
+  lifetime of the associated state. An end entity MAY send Evidence after
+  the indicated period has elapsed. The RA/CA decides whether to accept the
+  Evidence according to the applicable acceptance rules.
 - `respTypeInfo`: This OPTIONAL structure groups the type-specific information
   for the nonce response. It contains:
   - `type`: This field specifies the type of the `respInfo` structure. The type
@@ -371,7 +371,9 @@ both defined using CDDL.
 This section defines nonce request and nonce response message content as ASN.1 types for use in
 CMP, see {{CMP}}, and CMC, see {{CMC}}. Nonce values conveyed as ASN.1 OCTET STRING values
 in CMP and CMC are between 8 and 64 bytes in length. A zero-length OCTET STRING indicates
-that the RA/CA does not require proof of freshness for the upcoming certification request.
+that the RA/CA does not require proof of freshness for the upcoming
+certification request, except in the CMP mode defined in
+{{cmp-type-specific-challenge}}.
 
 ~~~~
 ATTESTATION-NONCE-REQUEST ::= TYPE-IDENTIFIER
@@ -413,11 +415,12 @@ NonceResponseTypeInfo ::= SEQUENCE {
  NonceResponse ::= SEQUENCE {
     nonce    OCTET STRING (SIZE(0 | 8..64)),
     -- contains the nonce, preferably of length len
-    -- a zero-length OCTET STRING indicates that no proof of
-    --   freshness is required
+    -- an empty value indicates that no proof of freshness
+    --   is required, except in the CMP mode defined in
+    --   "Type-Specific Freshness Challenge"
     expiry   INTEGER (0..MAX) OPTIONAL,
-    -- hint indicating how long in seconds the nonce issuer
-    --   expects the nonce to remain acceptable
+    -- hint indicating how long, in seconds, the nonce or
+    --   type-specific challenge remains acceptable
     respTypeInfo NonceResponseTypeInfo OPTIONAL
  }
 ~~~~
@@ -516,6 +519,47 @@ on the circumstances.
   {{RFC9810}}, see also {{RFC9483}}.
 - If HTTP or CoAP is used for transferring the general message, return a status code
   on transfer level as described in {{RFC9811}} or {{RFC9482}}.
+
+## Type-Specific Freshness Challenge {#cmp-type-specific-challenge}
+
+A CMP profile identified by `NonceRequest.reqTypeInfo.type` MAY define a
+corresponding response type that conveys a freshness challenge in
+`NonceResponse.respTypeInfo.respInfo`. The profile specification MUST define
+the response type identifier, the syntax of the challenge, how the end
+entity uses it to produce the freshness proof, and how the RA/CA or its
+Verifier validates that proof. The specification MUST define how the
+challenge expires and how reuse is prevented. If the challenge contains a
+nonce, the entropy, uniqueness, and non-reuse requirements in {{operations}}
+apply to that nonce.
+
+An end entity requesting this mode MUST omit `NonceRequest.len`. The RA/CA
+MUST use this mode only when requested by the end entity through a request
+type that defines it. When the RA/CA provides a challenge in this mode, it
+MUST set `NonceResponse.nonce` to a zero-length OCTET STRING and include
+the corresponding response type identifier and the challenge in
+`respTypeInfo`. If `expiry` is present, its hint applies to the challenge.
+If the RA/CA cannot provide the requested challenge, it MUST return an
+error as described in {{CMP}}.
+
+The end entity MUST verify that `respTypeInfo.type` identifies the response
+type defined for the requested profile. It MUST treat the exchange as
+failed if the response type is missing or unexpected, the challenge is
+missing or invalid, or the outer `nonce` is non-empty. In this mode, the
+empty `nonce` still requires a proof of freshness.
+
+The RA/CA MUST associate the challenge with the CMP `transactionID` of the
+nonce exchange. It MUST require the corresponding freshness proof in the
+attestation statement of the certificate request associated with that
+transaction and MUST verify the proof or obtain a successful verification
+result from its Verifier before issuing a certificate under this profile.
+
+For example, a TPM key-attestation profile can convey a credential blob,
+an encrypted seed, and a challenge nonce together in `respInfo`. After
+activating the credential, the end entity computes a message authentication
+code (MAC) over the challenge nonce using the recovered credential as the
+MAC key. The end entity includes the MAC in its attestation statement. The
+Verifier checks the MAC using the credential and nonce retained for the
+CMP transaction.
 
 # Use with EST {#EST}
 
@@ -999,8 +1043,10 @@ For instance, the PSA attestation token {{RFC9783}}
 supports nonce lengths of 32, 48, and 64 bytes. Other attestation
 technologies employ nonces of similar lengths.
 
-The end entity MUST use the received nonce if the attestation technology
-supports its length. If the selected attestation
+The end entity MUST use the received non-empty nonce if the attestation
+technology supports its length. When the selected CMP profile carries a
+type-specific freshness challenge, the end entity MUST process it as
+specified in {{cmp-type-specific-challenge}}. If the selected attestation
 statement type defines a deterministic nonce transformation for use by a
 specific Attester or sub-Attester, the end entity MUST apply only that
 transformation and only for the purpose defined by that specification.
@@ -1228,11 +1274,12 @@ NonceResponseTypeInfo ::= SEQUENCE {
  NonceResponse ::= SEQUENCE {
     nonce    OCTET STRING (SIZE(0 | 8..64)),
     -- contains the nonce, preferably of length len
-    -- a zero-length OCTET STRING indicates that no proof of
-    --   freshness is required
+    -- an empty value indicates that no proof of freshness
+    --   is required, except in the CMP mode defined in
+    --   "Type-Specific Freshness Challenge"
     expiry   INTEGER (0..MAX) OPTIONAL,
-    -- hint indicating how long in seconds the nonce issuer
-    --   expects the nonce to remain acceptable
+    -- hint indicating how long, in seconds, the nonce or
+    --   type-specific challenge remains acceptable
     respTypeInfo NonceResponseTypeInfo OPTIONAL
  }
  id-it-nonceRequest OBJECT IDENTIFIER ::= { id-it TBD1 }
