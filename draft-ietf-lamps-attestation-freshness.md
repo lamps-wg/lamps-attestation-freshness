@@ -1004,13 +1004,18 @@ interpret its format. It is crucial to note that the nonce is included in the
 Evidence, either implicitly or explicitly, and MUST NOT be conveyed in CSR
 structures outside of the attestation statement payload.
 
-The freshness established by the nonce applies to the Evidence as
-bound to the nonce used by the attestation technology. This
-specification does not assign independent freshness semantics to other claims
-contained in the Evidence. The interpretation of any other claim, including
-whether it represents current state, historical state, configuration state, or
-measurement results, is defined by the attestation technology, the appraisal
-policy, and the Verifier or Relying Party processing rules.
+The freshness established by a nonce applies to the Evidence or Attestation
+Result to which the nonce is bound, according to the applicable attestation
+technology. This specification does not assign independent freshness semantics
+to the individual claims contained in Evidence or Attestation Results. Whether
+a claim represents current state, historical state, configuration state, or
+measurement results is determined by the attestation technology, the
+applicable appraisal policy, and the processing rules of the Verifier or
+Relying Party. This specification does not assign independent freshness semantics
+to other claims contained in the Evidence. The interpretation of any other claim,
+including whether it represents current state, historical state, configuration
+state, or measurement results, is defined by the attestation technology, the
+appraisal policy, and the Verifier or Relying Party processing rules.
 
 Using nonces causes the RA/CA to create state for outstanding
 freshness challenges. This state increases the attack surface for denial-of-service
