@@ -127,7 +127,7 @@ This document specifies how an end entity requests such a nonce from a CA/RA usi
 
 # Introduction {#Introduction}
 
-{{I-D.ietf-lamps-csr-attestation}} specifies how attestation statements can be conveyed in a Certificate Signing Request (CSR) using PKCS#10 {{RFC2986}} or the Certificate Request Message Format (CRMF) {{RFC4211}}. These statements can contain Evidence, Endorsements, or Attestation Results, as described in the RATS Architecture {{RFC9334}}.
+{{I-D.ietf-lamps-csr-attestation}} specifies how attestation statements can be conveyed in a Certificate Signing Request (CSR) using PKCS#10 {{RFC2986}} or the Certificate Request Message Format (CRMF) {{RFC4211}}. These statements can contain Evidence, Endorsements, or Attestation Results, as described in the RATS Architecture {{RFC9334}} and in {{I-D.ietf-lamps-csr-attestation}}.
 
 During certificate enrollment, a Certification Authority or Registration Authority (CA/RA) acts as a Relying Party that uses attestation information to support its certificate issuance decision. When Evidence is conveyed in a CSR, it is appraised by a Verifier, which may be co-located with the CA/RA. When an Attestation Result is conveyed, the CA/RA evaluates that result according to its appraisal policy. In either case, the CA/RA may require the attestation information to satisfy freshness requirements applicable to the current certificate enrollment transaction.
 
@@ -157,15 +157,13 @@ capitals, as shown here.
 
 This document uses RATS and PKIX terminology as described in
 {{Section 3 of I-D.ietf-lamps-csr-attestation}}. It also uses terminology from
-the applicable certificate lifecycle management protocols: CMP, EST, and CMC.
+the applicable certificate lifecycle management protocols: CMP {{RFC9810}}, EST {{RFC7030}}, and CMC {{RFC10002}}.
 
 # Architecture and Message Formats {#Architecture}
 
 According to {{I-D.ietf-lamps-csr-attestation}}, a CSR can contain multiple
 `AttestationStatements` and multiple certificates for validating those
-`AttestationStatements`. This document describes how an end entity can use CMP,
-EST, or CMC to request a nonce from the CA/RA for a specific type of Evidence
-to be included in the CSR.
+`AttestationStatements`. This document describes how an end entity can use CMP {{RFC9810}}, EST {{RFC7030}}, and CMC {{RFC10002}} to request a nonce from the CA/RA for a specific type of Evidence to be included in the CSR.
 
 The end entity sends a nonce request message with the following fields:
 
