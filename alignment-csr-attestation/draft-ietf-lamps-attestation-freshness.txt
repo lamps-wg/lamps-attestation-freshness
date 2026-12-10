@@ -192,7 +192,7 @@ Table of Contents
 3.  Architecture and Message Formats
 
    According to [I-D.ietf-lamps-csr-attestation], a CSR can contain an
-   'AttestationBundle' consisting of multiple AttestationStatement
+   AttestationBundle consisting of multiple AttestationStatement
    structures and multiple certificates for validating those
    Attestations.  An Attestation can contain Evidence or an Attestation
    Result that may require a freshness proof.  This document describes
