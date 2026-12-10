@@ -109,7 +109,8 @@ Table of Contents
    can be conveyed in a Certificate Signing Request (CSR) using PKCS#10
    [RFC2986] or the Certificate Request Message Format (CRMF) [RFC4211].
    These statements can contain Evidence, Endorsements, or Attestation
-   Results, as described in the RATS Architecture [RFC9334].
+   Results, as described in the RATS Architecture [RFC9334] and in
+   [I-D.ietf-lamps-csr-attestation].
 
    During certificate enrollment, a Certification Authority or
    Registration Authority (CA/RA) acts as a Relying Party that uses
@@ -186,15 +187,16 @@ Table of Contents
    This document uses RATS and PKIX terminology as described in
    Section 3 of [I-D.ietf-lamps-csr-attestation].  It also uses
    terminology from the applicable certificate lifecycle management
-   protocols: CMP, EST, and CMC.
+   protocols: CMP [RFC9810], EST [RFC7030], and CMC [RFC10002].
 
 3.  Architecture and Message Formats
 
    According to [I-D.ietf-lamps-csr-attestation], a CSR can contain
    multiple AttestationStatements and multiple certificates for
    validating those AttestationStatements.  This document describes how
-   an end entity can use CMP, EST, or CMC to request a nonce from the
-   CA/RA for a specific type of Evidence to be included in the CSR.
+   an end entity can use CMP [RFC9810], EST [RFC7030], and CMC
+   [RFC10002] to request a nonce from the CA/RA for a specific type of
+   Evidence to be included in the CSR.
 
    The end entity sends a nonce request message with the following
    fields:
