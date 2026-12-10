@@ -131,10 +131,10 @@ Table of Contents
    contained in it.
 
    Section 5 of [RFC9334] describes two attestation models: the
-   background-check model and the passport model.  In the background-
-   check model, Evidence is conveyed to the CA/RA and appraised by a
+   Background-Check Model and the Passport Model.  In the Background-
+   Check Model, Evidence is conveyed to the CA/RA and appraised by a
    Verifier.  A nonce provided by the CA/RA can be used by the Attester
-   when producing Evidence.  In the passport model, the CA/RA receives
+   when producing Evidence.  In the Passport Model, the CA/RA receives
    an Attestation Result produced by a Verifier.  Freshness of this
    result can be established using different mechanisms, including
    timestamps or nonces.  When a nonce provided by the CA/RA is used,
@@ -142,11 +142,13 @@ Table of Contents
    binding between that nonce and the Attestation Result.
 
    This document specifies how an end entity can request a nonce from a
-   CA/RA using certificate lifecycle management protocols, namely CMP
-   [RFC9810], EST [RFC7030], and CMC [RFC10002].  The nonce request and
-   response messages can be used to obtain a nonce for the production of
-   Evidence or Attestation Results, depending on the applicable
-   attestation model and technology.
+   CA/RA using certificate lifecycle management protocols, namely
+   Certificate Management Protocol (CMP) [RFC9810], Enrollment over
+   Secure Transport (EST) [RFC7030], and Certificate Management over CMS
+   (CMC) [RFC10002].  The nonce request and response messages can be
+   used to obtain a nonce for the production of Evidence or Attestation
+   Results, depending on the applicable attestation model and
+   technology.
 
    The specification defines the transport of the nonce and optional
    attestation-type-specific information.  It does not define how nonces
@@ -154,9 +156,9 @@ Table of Contents
    corresponding freshness checks are performed, or how the underlying
    attestation protocols operate.
 
-   The following topics are outside the scope of this document and are
-   either covered by other specifications or left to implementations and
-   deployments:
+   The following topics are also outside the scope of this document and
+   are either covered by other specifications or left to implementations
+   and deployments:
 
    *  Whether a CSR requires one or more nonces.
 
@@ -166,9 +168,9 @@ Table of Contents
    *  Whether the CA/RA generates a nonce locally or obtains it from a
       Verifier.
 
-   *  How the CA/RA communicates with the Verifier in the background-
-      check model and how the end entity communicates with the Attester
-      and Verifier in the passport model.
+   *  How the CA/RA communicates with the Verifier in the Background-
+      Check Model and how the end entity communicates with the Attester
+      and Verifier in the Passport Model.
 
    *  The definition of other freshness mechanisms, such as timestamp-
       based or epoch-based freshness.
@@ -192,7 +194,7 @@ Table of Contents
    multiple AttestationStatements and multiple certificates for
    validating those AttestationStatements.  This document describes how
    an end entity can use CMP, EST, or CMC to request a nonce from the
-   RA/CA for a specific type of Evidence to be included in the CSR.
+   CA/RA for a specific type of Evidence to be included in the CSR.
 
    The end entity sends a nonce request message with the following
    fields:
@@ -207,27 +209,27 @@ Table of Contents
       -  type: This field specifies the type of the reqInfo structure.
 
       -  reqInfo: This OPTIONAL field contains the type-specific content
-         that the RA/CA requires to generate respInfo.
+         that the CA/RA requires to generate respInfo.
 
-   The RA/CA can return the requested nonce in a nonce response message
+   The CA/RA can return the requested nonce in a nonce response message
    together with information specific to the generation of the Evidence.
 
    The nonce response message has the following fields:
 
-   *  nonce: This field MUST contain the nonce if the RA/CA is able and
+   *  nonce: This field MUST contain the nonce if the CA/RA is able and
       willing to provide it.  If a specific length was requested, the
-      RA/CA SHOULD provide a nonce of that size.  If the RA/CA doesn't
+      CA/RA SHOULD provide a nonce of that size.  If the CA/RA doesn't
       need a proof of freshness, the nonce MUST be zero-length.
 
-   *  expiry: In this OPTIONAL field, the RA/CA can indicate in seconds,
+   *  expiry: In this OPTIONAL field, the CA/RA can indicate in seconds,
       as a non-negative integer value, how long it expects the nonce to
       remain acceptable; the response therefore needs to be conveyed
       promptly.  The field is only a hint to the end entity about how
-      long the RA/CA (and possibly the Verifier) anticipate storing
+      long the CA/RA (and possibly the Verifier) anticipate storing
       state.  If this field is absent, no indication about the expected
       lifetime of the nonce is provided.  An end entity MAY send
       Evidence containing this nonce even after the indicated period has
-      elapsed.  It is then up to the RA/CA to decide whether to accept
+      elapsed.  It is then up to the CA/RA to decide whether to accept
       the Evidence.
 
    *  respTypeInfo: This OPTIONAL structure groups the type-specific
@@ -250,17 +252,17 @@ Table of Contents
    structures can use different encodings.  For example, an ASN.1
    message can contain reqInfo or respInfo encoded as JSON, if
    necessary.  The reqInfo structure may be used to provide the required
-   information to the RA/CA to route the nonce request to the
+   information to the CA/RA to route the nonce request to the
    appropriate Verifier when multiple Verifiers are supported.  The
    respInfo structure may be used to convey Generic Information Elements
    (Section 6 of [I-D.ietf-rats-reference-interaction-models]) such as
    Attesting Environment IDs and Claim Selection.  Appendix A provides
    an informative example using a TPM PCR selection.
 
-   The generic message flow between the end entity and the RA/CA is
+   The generic message flow between the end entity and the CA/RA is
    shown in Figure 1.
 
-   end entity                    RA/CA
+   end entity                    CA/RA
    device with Attester       Relying Party                 Verifier
        |                           |                            |
        |  certificate lifecycle    |                            |
@@ -289,15 +291,15 @@ Table of Contents
    The nonce request and response messages MUST be transferred within
    the same PKI management operation context provided by the certificate
    lifecycle management protocol being used, just as the certification
-   request and response messages are, so that the RA/CA can
+   request and response messages are, so that the CA/RA can
    unambiguously associate the provided nonce with the Evidence in the
-   CSR.  This association is required because the RA/CA treats the
+   CSR.  This association is required because the CA/RA treats the
    Evidence carried in the CSR as opaque and therefore cannot rely on
    inspecting the Evidence to determine which previously issued nonce
    applies to that CSR.
 
    The nonce request and nonce response messages allow the end entity to
-   request only one nonce and one respInfo structure from the RA/CA.  If
+   request only one nonce and one respInfo structure from the CA/RA.  If
    the end entity wants to include multiple attestation statements in a
    CSR, it can use the Composite Attester model described in Section 3.3
    of [RFC9334] and [I-D.richardson-rats-composite-attesters], i.e.,
@@ -313,7 +315,7 @@ Table of Contents
    and respInfo structures can also use a CMW.
 
                          .---------.
-                         |  RA/CA  |
+                         |  CA/RA  |
                          '---------'
                             |   ^
                        nonce|   |CSR
@@ -346,10 +348,10 @@ Table of Contents
 
                     Figure 2: Class 1 Composite Attester
 
-   The interaction between the end entity and the RA/CA is illustrated
+   The interaction between the end entity and the CA/RA is illustrated
    in Figure 3.
 
-   end entity                                      RA/CA
+   end entity                                      CA/RA
    ==========                                  =============
 
                     ------ nonce request ----->
@@ -381,7 +383,7 @@ Table of Contents
    Store certificate
 
    *: These steps can require interactions with the Attester (on the
-      end entity side) and with the Verifier (on the RA/CA side).
+      end entity side) and with the Verifier (on the CA/RA side).
 
                 Figure 3: Exchange with Nonce and Evidence.
 
@@ -395,7 +397,7 @@ Table of Contents
    as ASN.1 types for use in CMP, see Section 4, and CMC, see Section 6.
    Nonce values conveyed as ASN.1 OCTET STRING values in CMP and CMC are
    between 8 and 64 bytes in length.  A zero-length OCTET STRING
-   indicates that the RA/CA does not require proof of freshness for the
+   indicates that the CA/RA does not require proof of freshness for the
    upcoming certification request.
 
    ATTESTATION-NONCE-REQUEST ::= TYPE-IDENTIFIER
@@ -540,7 +542,7 @@ Table of Contents
    the CSR, the transaction identifier specified in Section 5.1.1 of
    [RFC9810] MUST be used.
 
-   In the event of a possible error or if the RA/CA is unable or
+   In the event of a possible error or if the CA/RA is unable or
    unwilling to provide the requested nonce, CMP offers several ways to
    indicate this.  Which variant fits depends on the circumstances.
 
@@ -555,7 +557,7 @@ Table of Contents
 
    The nonce request and nonce response message content is conveyed as
    JSON [RFC8259] or CBOR [RFC8949] according to the CDDL definition,
-   see Section 3.2, between end entity (EST client) and RA/CA (EST
+   see Section 3.2, between end entity (EST client) and CA/RA (EST
    server).  A compliant EST server MUST provide an EST endpoint with
    the path segment getnonce when EST is transferred over HTTPS and with
    the path segment nonce when EST is transferred over secure CoAP.
@@ -1103,7 +1105,7 @@ Table of Contents
 
 8.  Operational Considerations
 
-   When the RA/CA is requested to provide a nonce to an end entity, it
+   When the CA/RA is requested to provide a nonce to an end entity, it
    can generate the nonce locally or obtain it through an interaction
    with the Verifier.  According to the IETF RATS architecture
    [RFC9334], the Verifier is responsible for validating Evidence about
@@ -1111,14 +1113,14 @@ Table of Contents
    Party.
 
    A non-empty nonce MUST contain a random byte sequence with at least
-   64 bits of entropy.  The RA/CA MUST ensure that a nonce it generates
-   is unique and MUST NOT reuse it.  If the RA/CA obtains a nonce from
+   64 bits of entropy.  The CA/RA MUST ensure that a nonce it generates
+   is unique and MUST NOT reuse it.  If the CA/RA obtains a nonce from
    the Verifier, it MUST ensure that the Verifier uses the same policy
    for uniqueness and non-reuse properties.
 
    The length of the nonce depends on the attestation technology in use,
    as specific nonce lengths may be required by the end entity.  This
-   specification assumes that the RA/CA possesses knowledge, either out-
+   specification assumes that the CA/RA possesses knowledge, either out-
    of-band or through the len field in the nonce request message,
    regarding the required nonce length for the attestation technology.
    Nonces of incorrect length may cause the attestation to fail.
@@ -1169,11 +1171,11 @@ Table of Contents
    results, is defined by the attestation technology, the appraisal
    policy, and the Verifier or Relying Party processing rules.
 
-   Using nonces causes the RA/CA to create state for outstanding
+   Using nonces causes the CA/RA to create state for outstanding
    freshness challenges.  This state increases the attack surface for
-   denial-of-service attacks, for example by causing the RA/CA to
+   denial-of-service attacks, for example by causing the CA/RA to
    allocate memory for many nonce requests that never result in
-   corresponding Evidence.  The RA/CA SHOULD reduce this exposure by
+   corresponding Evidence.  The CA/RA SHOULD reduce this exposure by
    limiting nonce lifetimes, bounding the number of outstanding nonces,
    applying rate limits, associating nonce state with an authenticated
    or otherwise constrained requester where possible, and promptly
@@ -1215,7 +1217,7 @@ Table of Contents
    If type-specific information is used, the corresponding specification
    MUST define the syntax and semantics of that information, including
    any confidentiality requirements.  Implementations SHOULD minimize
-   the amount of such information returned by the RA/CA.  When
+   the amount of such information returned by the CA/RA.  When
    confidentiality is required by deployment policy or by the
    attestation technology specification, implementations MUST protect
    this information using the message or transport security mechanisms
@@ -1411,7 +1413,7 @@ Appendix A.  Example: TPM 2.0 PCR Selection for reqInfo and respInfo
 
    In this example, the end entity wants to obtain a nonce for use with
    a TPM 2.0 attestation statement.  The end entity first requests a
-   nonce from the RA/CA.  The reqInfo field can carry optional
+   nonce from the CA/RA.  The reqInfo field can carry optional
    information from the Attester side that helps the Verifier prepare
    the TPM 2.0 challenge, such as which Attestation Key certificates are
    available.
