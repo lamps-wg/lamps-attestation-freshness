@@ -133,18 +133,18 @@ During certificate enrollment, a Certification Authority or Registration Authori
 
 {{Section 10 of RFC9334}} describes several mechanisms for establishing the freshness of Evidence and Attestation Results, including timestamps, nonces, and epoch identifiers. A nonce-based mechanism allows an appraising entity to associate the production of Evidence or an Attestation Result with a particular challenge. However, establishing the freshness of Evidence or an Attestation Result does not necessarily establish the recency of each individual claim contained in it.
 
-{{Section 5 of RFC9334}} describes two attestation models: the background-check model and the passport model. In the background-check model, Evidence is conveyed to the CA/RA and appraised by a Verifier. A nonce provided by the CA/RA can be used by the Attester when producing Evidence. In the passport model, the CA/RA receives an Attestation Result produced by a Verifier. Freshness of this result can be established using different mechanisms, including timestamps or nonces. When a nonce provided by the CA/RA is used, the applicable attestation technology needs to support a verifiable binding between that nonce and the Attestation Result.
+{{Section 5 of RFC9334}} describes two attestation models: the Background-Check Model and the Passport Model. In the Background-Check Model, Evidence is conveyed to the CA/RA and appraised by a Verifier. A nonce provided by the CA/RA can be used by the Attester when producing Evidence. In the Passport Model, the CA/RA receives an Attestation Result produced by a Verifier. Freshness of this result can be established using different mechanisms, including timestamps or nonces. When a nonce provided by the CA/RA is used, the applicable attestation technology needs to support a verifiable binding between that nonce and the Attestation Result.
 
-This document specifies how an end entity can request a nonce from a CA/RA using certificate lifecycle management protocols, namely CMP {{RFC9810}}, EST {{RFC7030}}, and CMC {{RFC10002}}. The nonce request and response messages can be used to obtain a nonce for the production of Evidence or Attestation Results, depending on the applicable attestation model and technology.
+This document specifies how an end entity can request a nonce from a CA/RA using certificate lifecycle management protocols, namely Certificate Management Protocol (CMP) {{RFC9810}}, Enrollment over Secure Transport (EST) {{RFC7030}}, and Certificate Management over CMS (CMC) {{RFC10002}}. The nonce request and response messages can be used to obtain a nonce for the production of Evidence or Attestation Results, depending on the applicable attestation model and technology.
 
 The specification defines the transport of the nonce and optional attestation-type-specific information. It does not define how nonces are incorporated into Evidence or Attestation Results, how the corresponding freshness checks are performed, or how the underlying attestation protocols operate.
 
-The following topics are outside the scope of this document and are either covered by other specifications or left to implementations and deployments:
+The following topics are also outside the scope of this document and are either covered by other specifications or left to implementations and deployments:
 
 - Whether a CSR requires one or more nonces.
 - How the end entity conveys a received nonce to an Attester or Verifier.
 - Whether the CA/RA generates a nonce locally or obtains it from a Verifier.
-- How the CA/RA communicates with the Verifier in the background-check model and how the end entity communicates with the Attester and Verifier in the passport model.
+- How the CA/RA communicates with the Verifier in the Background-Check Model and how the end entity communicates with the Attester and Verifier in the Passport Model.
 - The definition of other freshness mechanisms, such as timestamp-based or epoch-based freshness.
 
 # Terminology and Requirements Language
