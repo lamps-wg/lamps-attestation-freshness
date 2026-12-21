@@ -28,7 +28,12 @@ keyword:
 - Enrollment over Secure Transport (EST)
 - Certificate Management over CMS (CMC)
 date: 2026
-github: "lamps-wg/lamps-attestation-freshness"
+venue:
+  group: "Limited Additional Mechanisms for PKIX and SMIME (LAMPS)"
+  type: "Working Group"
+  mail: "spasm@ietf.org"
+  arch: "https://mailarchive.ietf.org/arch/browse/spasm/"
+  github: "lamps-wg/lamps-attestation-freshness"
 stand_alone: yes
 author:
  -    ins: H. Tschofenig
@@ -73,10 +78,12 @@ normative:
   RFC9175:
   RFC8615:
   RFC8610:
+  RFC9741:
   RFC8259:
   RFC4648:
   RFC6838:
   RFC8949:
+  RFC9334:
   RFC9482:
   RFC9811:
   RFC10002:
@@ -103,21 +110,20 @@ normative:
     seriesinfo:
       ITU-T Recommendation X.690
 informative:
-  I-D.ietf-rats-msg-wrap:
-  I-D.richardson-rats-composite-attesters:
   I-D.ietf-rats-reference-interaction-models:
   RFC2986:
   RFC4211:
+  RFC6265:
   RFC8295:
-  RFC9334:
   RFC9483:
   RFC9684:
   RFC9783:
   RFC9711:
+  RFC9999:
 
 --- abstract
 
-Attestation statements included in a Certificate Signing Request (CSR) may convey Evidence or Attestation Results. During certificate enrollment, a Certification Authority or Registration Authority (CA/RA), acting as a Relying Party, may need to determine whether the conveyed attestation information satisfies its freshness requirements.
+Attestation statements included in a Certificate Signing Request (CSR) may convey Evidence or Attestation Results. During certificate enrollment, a Certification Authority or Registration Authority (CA/RA), acting as a Relying Party, may need to determine whether the conveyed attestation statements satisfy its freshness requirements.
 
 One mechanism for establishing freshness is the use of nonces. Depending on the attestation model and the underlying attestation technology, a nonce provided by the CA/RA can be used to establish the freshness of Evidence or Attestation Results.
 
@@ -127,15 +133,15 @@ This document specifies how an end entity requests such a nonce from a CA/RA usi
 
 # Introduction {#Introduction}
 
-{{I-D.ietf-lamps-csr-attestation}} specifies how attestation statements can be conveyed in a Certificate Signing Request (CSR) using PKCS#10 {{RFC2986}} or the Certificate Request Message Format (CRMF) {{RFC4211}}. These statements can contain Evidence, Endorsements, or Attestation Results, as described in the RATS Architecture {{RFC9334}} and in {{I-D.ietf-lamps-csr-attestation}}.
+{{I-D.ietf-lamps-csr-attestation}} specifies how attestation statements can be conveyed in a Certificate Signing Request (CSR) using Public-Key Cryptography Standards (PKCS) #10 {{RFC2986}} or the Certificate Request Message Format (CRMF) {{RFC4211}}. These statements can contain Evidence, Endorsements, or Attestation Results, as described in the Remote ATtestation procedureS (RATS) Architecture {{RFC9334}} and in {{I-D.ietf-lamps-csr-attestation}}.
 
-During certificate enrollment, a Certification Authority or Registration Authority (CA/RA) acts as a Relying Party that uses attestation information to support its certificate issuance decision. When Evidence is conveyed in a CSR, it is appraised by a Verifier, which may be co-located with the CA/RA. When an Attestation Result is conveyed, the CA/RA evaluates that result according to its appraisal policy. In either case, the CA/RA may require the attestation information to satisfy freshness requirements applicable to the current certificate enrollment transaction.
+During certificate enrollment, a Certification Authority or Registration Authority (CA/RA) acts as a Relying Party that uses attestation statements to support its certificate issuance decision. When Evidence is conveyed in a CSR, it is appraised by a Verifier, which may be co-located with the CA/RA. When an Attestation Result is conveyed, the CA/RA evaluates that result according to its appraisal policy. In either case, the CA/RA may require the attestation statements to satisfy freshness requirements applicable to the current certificate enrollment transaction.
 
-{{Section 10 of RFC9334}} describes several mechanisms for establishing the freshness of Evidence and Attestation Results, including timestamps, nonces, and epoch identifiers. A nonce-based mechanism allows an appraising entity to associate the production of Evidence or an Attestation Result with a particular challenge. However, establishing the freshness of Evidence or an Attestation Result does not necessarily establish the recency of each individual claim contained in it.
+{{Section 10 of RFC9334}} describes several mechanisms for establishing the freshness of Evidence and Attestation Results, including timestamps, nonces, and epoch identifiers. A nonce-based mechanism allows an appraising entity to associate the production of Evidence or an Attestation Result with a particular challenge. However, establishing the freshness of Evidence or an Attestation Result does not necessarily establish the recency of each individual Claim contained in it.
 
 {{Section 5 of RFC9334}} describes two attestation models: the Background-Check Model and the Passport Model. In the Background-Check Model, Evidence is conveyed to the CA/RA and appraised by a Verifier. A nonce provided by the CA/RA can be used by the Attester when producing Evidence. In the Passport Model, the CA/RA receives an Attestation Result produced by a Verifier. Freshness of this result can be established using different mechanisms, including timestamps or nonces. When a nonce provided by the CA/RA is used, the applicable attestation technology needs to support a verifiable binding between that nonce and the Attestation Result.
 
-This document specifies how an end entity can request a nonce from a CA/RA using certificate lifecycle management protocols, namely Certificate Management Protocol (CMP) {{RFC9810}}, Enrollment over Secure Transport (EST) {{RFC7030}}, and Certificate Management over CMS (CMC) {{RFC10002}}. The nonce request and response messages can be used to obtain a nonce for the production of Evidence or Attestation Results, depending on the applicable attestation model and technology.
+This document specifies how an end entity can request a nonce from a CA/RA using certificate lifecycle management protocols, namely Certificate Management Protocol (CMP) {{RFC9810}}, Enrollment over Secure Transport (EST) {{RFC7030}}, and Certificate Management over Cryptographic Message Syntax (CMS), also known as CMC {{RFC10002}}. The nonce request and response messages can be used to obtain a nonce for the production of Evidence or Attestation Results, depending on the applicable attestation model and technology.
 
 The specification defines the transport of the nonce and optional attestation-type-specific information. It does not define how nonces are incorporated into Evidence or Attestation Results, how the corresponding freshness checks are performed, or how the underlying attestation protocols operate.
 
@@ -155,13 +161,21 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 BCP 14 {{RFC2119}} {{RFC8174}} when, and only when, they appear in all
 capitals, as shown here.
 
-This document uses RATS and PKIX terminology as described in
+This document uses RATS and Public Key Infrastructure using X.509 (PKIX)
+terminology as described in
 {{Section 3 of I-D.ietf-lamps-csr-attestation}}. It also uses terminology from
 the applicable certificate lifecycle management protocols: CMP {{RFC9810}}, EST {{RFC7030}}, and CMC {{RFC10002}}.
 
+The term "attestation statement" is used as in {{I-D.ietf-lamps-csr-attestation}}
+and refers to the content conveyed in an `AttestationStatement` structure. In this
+document, the relevant attestation statements are those that convey Evidence or
+Attestation Results, since freshness requirements apply to them. The terms
+"Evidence" and "Attestation Result" are used when the distinction matters.
+`AttestationStatement` and `AttestationBundle` denote the corresponding ASN.1 types.
+
 # Architecture and Message Formats {#Architecture}
 
-According to {{I-D.ietf-lamps-csr-attestation}}, a CSR can contain an `AttestationBundle` consisting of multiple `AttestationStatement` structures and multiple certificates for validating those Attestations. An Attestation can contain Evidence or an Attestation Result that may require a freshness proof. This document describes how an end entity can use CMP {{RFC9810}}, EST {{RFC7030}}, and CMC {{RFC10002}} to request a freshness nonce from the CA/RA for Attestations to be included in a CSR.
+According to {{I-D.ietf-lamps-csr-attestation}}, a CSR can contain an `AttestationBundle` consisting of multiple `AttestationStatement` structures and multiple certificates for validating those attestation statements. An attestation statement can contain Evidence or an Attestation Result that may require a freshness proof. This document describes how an end entity can use CMP {{RFC9810}}, EST {{RFC7030}}, and CMC {{RFC10002}} to request a freshness nonce from the CA/RA for attestation statements to be included in a CSR.
 
 The end entity sends a nonce request message with the following fields:
 
@@ -174,42 +188,44 @@ The end entity sends a nonce request message with the following fields:
     CA/RA requires to generate `respInfo`.
 
 The CA/RA can return the requested nonce in a nonce response message together
-with information specific to the generation of the Attestation.
+with information specific to the generation of the attestation statement.
 
 The nonce response message has the following fields:
 
 - `nonce`: This field MUST contain the nonce if the CA/RA is able and willing to
   provide it. If a specific length was requested, the CA/RA SHOULD provide a
-  nonce of that size. If the CA/RA doesn't need a proof of freshness, the nonce MUST be zero-length.
+  nonce of that size. If the CA/RA does not need a proof of freshness, the nonce MUST be zero-length.
 - `expiry`: In this OPTIONAL field, the CA/RA can indicate in seconds, as a
   non-negative integer value, how long it expects the nonce to remain acceptable;
-  the response therefore needs to be conveyed promptly. The field is only a hint
-  to the end entity about how long the CA/RA (Relying Party and possibly the Verifier)
-  anticipate storing state. If this field is absent, no indication about the
-  expected lifetime of the nonce is provided. An end entity MAY send Attestations
-  containing this nonce even after the indicated period has elapsed. It is then
-  up to the CA/RA to decide whether to accept the Attestations.
+  the end entity therefore needs to convey the CSR containing the attestation
+  statements promptly. The field is only a hint to the end entity about how long the CA/RA
+  (Relying Party and possibly the Verifier) anticipates storing state. If this field is absent, no indication about the
+  expected lifetime of the nonce is provided. An end entity MAY send attestation
+  statements containing this nonce even after the indicated period has elapsed. It
+  is then up to the CA/RA to decide whether to accept the attestation statements.
 - `respTypeInfo`: This OPTIONAL structure groups the type-specific information
   for the nonce response. It contains:
   - `type`: This field specifies the type of the `respInfo` structure. The type
     in the nonce response message is defined by the type in the nonce request
     message.
   - `respInfo`: This OPTIONAL field contains the type-specific content requested
-    by the end entity for generating the Attestations.
+    by the end entity for generating the attestation statements.
 
 This document does not further specify the content of the `reqInfo` and `respInfo`
 structures; those structures must be defined elsewhere. Each definition must
-assign an object identifier and specify the exact content of the corresponding
+assign an object identifier (OID) and specify the exact content of the corresponding
 field. The definition of the `reqInfo` structure must also specify the type of the expected
 `respInfo` structure. The message structure and the `reqInfo` or `respInfo` structures
-can use different encodings. For example, an ASN.1 message can contain `reqInfo` or
-`respInfo` encoded as JSON, if necessary. The `reqInfo` structure may be used to
+can use different encodings. For example, an Abstract Syntax Notation One (ASN.1)
+{{X.680}} message can contain `reqInfo` or `respInfo` encoded as JavaScript Object
+Notation (JSON) {{RFC8259}}, if necessary. The `reqInfo` structure may be used to
 provide the required information to the CA/RA to route the nonce request
 to the appropriate Verifier when multiple Verifiers are supported. The `respInfo`
 structure may be used to convey Generic Information Elements
 ({{Section 6 of I-D.ietf-rats-reference-interaction-models}}) such as Attesting
 Environment IDs and Claim Selection. {{appx-tpm-pcr-example}} provides an
-informative example using a TPM PCR selection.
+informative example using a Trusted Platform Module (TPM) Platform Configuration
+Register (PCR) selection.
 
 The generic message flow in the Background-Check Model between the end entity and the CA/RA is shown in {{fig-msgFlow}}.
 
@@ -228,9 +244,9 @@ device with Attester       Relying Party                 Verifier
     |                           |<---------------------------|
     |  nonce                    |                            |
     |<--------------------------|                            |
-    |  CSR with Attestations    |                            |
+    |  CSR with Evidence        |                            |
     |-------------------------->|                            |
-    |                           |  Attestations              |
+    |                           |  Evidence                  |
     |                           |--------------------------->|
     |                           |  Attestation Results       |
     |                           |<---------------------------|
@@ -238,28 +254,26 @@ device with Attester       Relying Party                 Verifier
     |<--------------------------|                            |
     |                           |                            |
 ~~~~
-{: #fig-msgFlow title="Message Flow in Background Check Model"}
+{: #fig-msgFlow title="Message Flow in Background-Check Model"}
 
 The nonce request and response messages MUST be transferred within the same
-PKI management operation context provided by the certificate lifecycle management
-protocol being used, just as the certification request and response messages are,
-so that the CA/RA can unambiguously associate the provided nonce with the Attestations
-in the CSR.
-This association is required because the CA/RA treats the Attestations carried in the
-CSR as opaque and therefore cannot rely on inspecting the Attestations to determine
+Public Key Infrastructure (PKI) management operation context as the certification
+request and response messages. This context is provided by the certificate lifecycle
+management protocol being used and allows the CA/RA to unambiguously associate the
+provided nonce with the attestation statements in the CSR.
+This association is required because the CA/RA treats the attestation statements carried
+in the CSR as opaque and therefore cannot rely on inspecting them to determine
 which previously issued nonce applies to that CSR.
 
 The nonce request and nonce response messages allow the end entity to request
 only one nonce and one `respInfo` structure from the CA/RA. If the end entity
 wants to include multiple attestation statements in a CSR, it can use the
-Composite Attester model described in {{Section 3.3 of RFC9334}} and
-{{I-D.richardson-rats-composite-attesters}}, i.e., together with a conceptual
-message wrapper (CMW) {{I-D.ietf-rats-msg-wrap}} structure, as described in
-{{Section 4.3 of I-D.ietf-lamps-csr-attestation}}. The Lead Attester
+composite device model described in {{Section 3.3 of RFC9334}} together with
+a Conceptual Messages Wrapper (CMW) {{RFC9999}} structure, as described in
+{{Section 4.3 of I-D.ietf-lamps-csr-attestation}}. The lead Attester
 should then pass the nonce, or a value derived from it if the selected
 attestation statement type defines a deterministic nonce transformation
-(see {{operations}}), to the sub-Attesters. Based on Figure 2 of
-{{I-D.richardson-rats-composite-attesters}}, {{fig-lead-Attester}} shows an
+(see {{operations}}), to the sub-Attesters. {{fig-lead-Attester}} shows an
 example of how a nonce can be distributed among several Attesters in an end
 entity. If multiple `respInfo` structures are required, the `reqInfo` and `respInfo`
 structures can also use a CMW.
@@ -297,7 +311,7 @@ structures can also use a CMW.
 |                                                                 |
 '------------------------------end entity-------------------------'
 ~~~~
-{: #fig-lead-Attester title="Class 1 Composite Attester in the Background-Check Model"}
+{: #fig-lead-Attester title="Composite Device in the Background-Check Model"}
 
 The interaction between the end entity and the CA/RA in the Background-Check Model is illustrated in {{fig-msg}}.
 
@@ -339,8 +353,9 @@ Store certificate
 {: #fig-msg title="Exchange with Nonce and Evidence in the Background-Check Model"}
 
 The following sections define the generic data structures for nonce request and
-nonce response message content. CMP and CMC use ASN.1, while EST uses JSON and CBOR,
-both defined using CDDL.
+nonce response message content. CMP and CMC use ASN.1, while EST uses JSON and
+Concise Binary Object Representation (CBOR) {{RFC8949}}, both defined using the
+Concise Data Definition Language (CDDL) {{RFC8610}}.
 
 ## ASN.1 Representation {#ASN.1}
 
@@ -351,51 +366,53 @@ that the CA/RA does not require proof of freshness for the upcoming certificatio
 
 ~~~~
 ATTESTATION-NONCE-REQUEST ::= TYPE-IDENTIFIER
+
 AttestationNonceRequestSet ATTESTATION-NONCE-REQUEST ::= {
-   ... -- None defined in this document --
+    ... -- None defined in this document --
 }
 
 ATTESTATION-NONCE-RESPONSE ::= TYPE-IDENTIFIER
+
 AttestationNonceResponseSet ATTESTATION-NONCE-RESPONSE ::= {
-   ... -- None defined in this document --
+    ... -- None defined in this document --
 }
 
 NonceRequestTypeInfo ::= SEQUENCE {
-    type ATTESTATION-NONCE-REQUEST.&id(
-                 {AttestationNonceRequestSet}),
+    type         ATTESTATION-NONCE-REQUEST.&id(
+                     {AttestationNonceRequestSet}),
     -- identifies the nonce-request syntax for the selected
     --   attestation statement type
-    reqInfo  ATTESTATION-NONCE-REQUEST.&Type(
-                 {AttestationNonceRequestSet}{@type}) OPTIONAL
+    reqInfo      ATTESTATION-NONCE-REQUEST.&Type(
+                     {AttestationNonceRequestSet}{@type}) OPTIONAL
     -- contains type-specific nonce-request information
 }
 
 NonceResponseTypeInfo ::= SEQUENCE {
-    type ATTESTATION-NONCE-RESPONSE.&id(
-                 {AttestationNonceResponseSet}),
+    type         ATTESTATION-NONCE-RESPONSE.&id(
+                     {AttestationNonceResponseSet}),
     -- identifies the nonce-response syntax for the selected
     --   attestation statement type
-    respInfo ATTESTATION-NONCE-RESPONSE.&Type(
-                 {AttestationNonceResponseSet}{@type}) OPTIONAL
+    respInfo     ATTESTATION-NONCE-RESPONSE.&Type(
+                     {AttestationNonceResponseSet}{@type}) OPTIONAL
     -- contains type-specific nonce-response information
 }
 
- NonceRequest ::= SEQUENCE {
-    len      INTEGER (8..64) OPTIONAL,
+NonceRequest ::= SEQUENCE {
+    len          INTEGER (8..64) OPTIONAL,
     -- indicates the desired length of the requested nonce
-    reqTypeInfo NonceRequestTypeInfo OPTIONAL
- }
+    reqTypeInfo  NonceRequestTypeInfo OPTIONAL
+}
 
- NonceResponse ::= SEQUENCE {
-    nonce    OCTET STRING (SIZE(0 | 8..64)),
+NonceResponse ::= SEQUENCE {
+    nonce        OCTET STRING (SIZE(0 | 8..64)),
     -- contains the nonce, preferably of length len
     -- a zero-length OCTET STRING indicates that no proof of
     --   freshness is required
-    expiry   INTEGER (0..MAX) OPTIONAL,
+    expiry       INTEGER (0..MAX) OPTIONAL,
     -- hint indicating how long in seconds the nonce issuer
     --   expects the nonce to remain acceptable
     respTypeInfo NonceResponseTypeInfo OPTIONAL
- }
+}
 ~~~~
 
 ## CDDL Representation {#CDDL}
@@ -404,8 +421,9 @@ This section provides a CDDL {{RFC8610}} definition for the JSON and CBOR nonce
 request and nonce response message content. The nonce-request rule applies to
 both JSON and CBOR. The nonce-response-json and nonce-response-cbor rules define
 the encoding-specific representation of the nonce value. For JSON, the
-base64url-nonce rule captures the allowed character set and encoded length; the
-decoded nonce length requirements are specified in {{EST-https}}.
+base64url-nonce rule uses the `.b64u` control operator defined in {{RFC9741}} to
+express that the text string is the unpadded base64url encoding of a nonce value
+between 8 and 64 bytes in length, see also {{EST-https}}.
 
 ~~~~ cddl
 nonce-request = {
@@ -443,7 +461,7 @@ nonce-response-type-info-cbor = {
 nonce-length = 8..64
 cbor-nonce = h'' / bstr .size (8..64)
 json-nonce = "" / base64url-nonce
-base64url-nonce = tstr .regexp "[A-Za-z0-9_-]{11,86}"
+base64url-nonce = tstr .b64u (bstr .size (8..64))
 dotted-decimal-oid = tstr
 ~~~~
 
@@ -468,37 +486,63 @@ NonceResponseValue ::= NonceResponse
 When CMP is transferred over HTTP, the OPTIONAL `<operation>` path segment
 defined in {{Section 3.4 of RFC9811}} MAY be used for the nonce request message.
 
-| Operation | Path segment | Details |
-| --- | --- | --- |
-| Get Attestation Freshness Nonce over HTTP | `getnonce` | {{CMP}} |
+| Operation | Path segment |
+| --- | --- |
+| Get Attestation Freshness Nonce over HTTP | `getnonce` |
 
-When CMP is transferred over CoAP, the OPTIONAL `<operation>` path segment
+When CMP is transferred over the Constrained Application Protocol (CoAP)
+{{RFC7252}}, the OPTIONAL `<operation>` path segment
 defined in {{Section 2.1 of RFC9482}} MAY be used for the nonce request message.
 
-| Operation | Path segment | Details |
-| --- | --- | --- |
-| Get Attestation Freshness Nonce over CoAP | `nonce` | {{CMP}} |
+| Operation | Path segment |
+| --- | --- |
+| Get Attestation Freshness Nonce over CoAP | `nonce` |
 
 To ensure that the nonce request and response messages are associated with the subsequent
 request and response messages used to transmit the CSR, the transaction identifier specified in
 {{Section 5.1.1 of RFC9810}} MUST be used.
 
-In the event of a possible error or if the CA/RA is unable or unwilling to
-provide the requested nonce, CMP offers several ways to indicate this. Which
-variant fits depends
-on the circumstances.
+The following example shows the relevant fields of a nonce request and nonce
+response message exchange in which the end entity requests a nonce with a
+length of 32 bytes:
 
-- Respond with an error message containing the `PKIFailureInfo` bit as defined in
-  {{RFC9810}}, see also {{RFC9483}}.
+~~~
+PKIMessage.header
+   transactionID = <T1>
+   senderNonce   = <N1>
+PKIMessage.body
+   genm
+      {id-it-nonceRequest, NonceRequest {len 32}}
+
+PKIMessage.header
+   transactionID = <T1>
+   senderNonce   = <N2>
+   recipNonce    = <N1>
+PKIMessage.body
+   genp
+      {id-it-nonceResponse,
+       NonceResponse {nonce <32 bytes>, expiry 600}}
+~~~
+
+The subsequent request message used to transmit the CSR, for example an
+`ir`, `cr`, `kur`, or `p10cr` message, uses the same `transactionID` value
+`<T1>`.
+
+In the event of an error or if the CA/RA is unable or unwilling to
+provide the requested nonce, CMP offers several ways to indicate this. Which
+variant fits depends on the circumstances.
+
+- Respond with an error message containing an appropriate `PKIFailureInfo` bit
+  as defined in {{RFC9810}}, see also {{RFC9483}}.
 - If HTTP or CoAP is used for transferring the general message, return a status code
   on transfer level as described in {{RFC9811}} or {{RFC9482}}.
 
 # Use with EST {#EST}
 
 The nonce request and nonce response message content is conveyed as JSON {{RFC8259}}
-or CBOR {{RFC8949}} according to the CDDL definition, see {{CDDL}}, between end
-entity (EST client) and
-CA/RA (EST server). A compliant EST server MUST provide an EST endpoint with
+or CBOR {{RFC8949}} according to the CDDL definition, see {{CDDL}}, between the end
+entity (EST client) and the CA/RA (EST server). An EST server that supports this
+specification MUST provide an EST endpoint with
 the path segment `getnonce` when EST is transferred over HTTPS and with the path
 segment `nonce` when EST is transferred over secure CoAP.
 
@@ -546,12 +590,11 @@ The HTTP 200 status code MUST also be used if the nonce is a zero-length string.
 The EST server MUST include a Cache-Control header field {{RFC9111}} with the
 "no-store" directive in the nonce response to disable HTTP-level caching.
 
-In the event of a possible error, the EST server MUST respond with an HTTP
+In the event of an error, the EST server MUST respond with an HTTP
 status code 400 (Bad Request) and MUST omit the nonce response message content. If the
 nonce request message has been made correctly, but the EST server is unable or
-unwilling to provide the requested nonce, it MUST respond with an HTTP 503
-(Service
-Unavailable).
+unwilling to provide the requested nonce, it MUST respond with an HTTP status code
+503 (Service Unavailable).
 
 The EST server MAY request HTTP-based client authentication as described in
 {{Section 3.2.3 of RFC7030}}.
@@ -559,18 +602,24 @@ The EST server MAY request HTTP-based client authentication as described in
 The following media types MUST be used as the Content-Type of the `POST` request
 and the response.
 
-| Message type<br/>(per operation) | Media type(s) | Reference |
+| Message type (per operation) | Media type(s) | Reference |
 | --- | --- | --- |
 | NonceRequest | N/A (for GET) or<br/>application/est-attestation-freshness+json (for POST) | {{EST-https}} |
 | NonceResponse | application/est-attestation-freshness+json | {{EST-https}} |
 
 The following example shows a nonce request and nonce response message exchange without
-transmitting optional parameters in the request:
-
+transmitting optional parameters in the request. The end entity sends the following
+request:
 
 ~~~
 GET /.well-known/est/getnonce HTTP/1.1
+Host: est.example.com
+Accept: application/est-attestation-freshness+json
+~~~
 
+The EST server responds with:
+
+~~~
 HTTP/1.1 200 OK
 Cache-Control: no-store
 Content-Type: application/est-attestation-freshness+json
@@ -581,16 +630,24 @@ Content-Type: application/est-attestation-freshness+json
 }
 ~~~
 
-The following example shows a nonce request and nonce response message exchange:
+The following example shows a nonce request and nonce response message exchange in
+which the end entity uses the `POST` method to request a nonce with a length of
+32 bytes. The end entity sends the following request:
 
 ~~~
 POST /.well-known/est/getnonce HTTP/1.1
+Host: est.example.com
+Accept: application/est-attestation-freshness+json
 Content-Type: application/est-attestation-freshness+json
 
 {
   "len": 32
 }
+~~~
 
+The EST server responds with:
+
+~~~
 HTTP/1.1 200 OK
 Cache-Control: no-store
 Content-Type: application/est-attestation-freshness+json
@@ -605,8 +662,8 @@ To ensure that the nonce request and response messages are associated with the s
 request and response messages used to transmit the CSR, the EST server MUST use a
 session-maintenance mechanism that binds the nonce request and response messages to the
 subsequent request and response messages used to transmit the CSR. This can be achieved
-by using the same TLS session or by using an HTTP state mechanism, such as cookies,
-when EST is transferred over HTTPS. If the EST server cannot associate the CSR
+by using the same Transport Layer Security (TLS) connection or by using an HTTP state
+mechanism, such as cookies {{RFC6265}}, when EST is transferred over HTTPS. If the EST server cannot associate the CSR
 with the prior nonce request and response messages, it MUST NOT treat the CSR as
 associated with the previously provided nonce. In case an end entity wants to request
 multiple certificates and therefore needs multiple nonces, the end entity MUST
@@ -637,15 +694,15 @@ The CBOR structure has the following members:
     "type" member.
 
 If the nonce request message was successful, the EST server MUST respond to a GET
-request with a code 2.05 and to a POST request with code 2.04 and the
-nonce response message content MUST be encoded as a CBOR map.
-The code 2.05 or code 2.04 MUST also be used if the nonce is a zero-length
-byte string.
+request with a code 2.05 (Content) and to a POST request with a code 2.04
+(Changed), and the nonce response message content MUST be encoded as a CBOR map.
+The code 2.05 (Content) or 2.04 (Changed) MUST also be used if the nonce is a
+zero-length byte string.
 
 The EST server MUST include a Max-Age Option with the value 0 in the nonce
 response to disable CoAP-level caching.
 
-In the event of a possible error, the EST server MUST respond with a code
+In the event of an error, the EST server MUST respond with a code
 4.00 (Bad Request) and MUST omit the nonce response message content. If the
 nonce request message has been made correctly, but the EST server is unable or
 unwilling to provide the requested nonce, it MUST respond with a code 5.03
@@ -655,7 +712,7 @@ The following media type MUST be used for nonce request and nonce response messa
 content. The corresponding CoAP Content-Format value is used in the CoAP
 Content-Format and Accept options as specified in {{RFC9148}}.
 
-| Message type<br/>(per operation) | Media type | Reference |
+| Message type (per operation) | Media type | Reference |
 | --- | --- | --- |
 | NonceRequest<br/>NonceResponse | application/est-attestation-freshness+cbor | {{EST-coaps}} |
 
@@ -664,7 +721,7 @@ request and response messages used to transmit the CSR, the EST server MUST use 
 session-maintenance mechanism that binds the nonce request and response messages to the
 subsequent request and response messages used to transmit the CSR. CoAP does not define
 HTTP cookies. This association can be achieved by using the same secure CoAP security
-association, such as the same DTLS connection, or by using an integrity-protected CoAP
+association, such as the same Datagram Transport Layer Security (DTLS) connection, or by using an integrity-protected CoAP
 mechanism that carries server-generated opaque state, such as the Echo option defined in
 {{RFC9175}}. If the EST server cannot associate the CSR with the prior
 nonce request and response messages, it MUST NOT treat the CSR as associated with the
@@ -677,14 +734,16 @@ interleaved transactions are not supported.
 # Use with CMC {#CMC}
 
 The nonce request and nonce response message content is conveyed as ASN.1,
-see {{ASN.1}}, as CMC Controls in a Full PKI Request, see
-{{Section 6 of RFC10002}}. The received nonce can be
+see {{ASN.1}}, in CMC controls, see {{Section 6 of RFC10002}}. The nonce request
+control is carried in a Full PKI Request, see {{Section 3.2 of RFC10002}}, and the
+nonce response control is carried in a Full PKI Response, see
+{{Section 4.2 of RFC10002}}. The received nonce can be
 used for a CSR to be transferred in a Full PKI Request. A Simple PKI Request
 cannot be used because it cannot carry the required transaction identifier.
 
-
-To transfer the controls, the content type `id-data` SHOULD be used.
-
+As specified in {{RFC10002}}, the Full PKI Request and the Full PKI Response are
+encapsulated in SignedData or AuthenticatedData with the encapsulated content
+types `id-cct-PKIData` and `id-cct-PKIResponse`, respectively.
 
 ~~~~
 cmc-nonceReq CMC-CONTROL ::=
@@ -696,23 +755,30 @@ cmc-nonceResp CMC-CONTROL ::=
 id-cmc-nonceResp OBJECT IDENTIFIER ::= { id-cmc TBD5 }
 ~~~~
 
-The following example shows the nonce request and nonce response message content:
+The following example shows the nonce request and nonce response message content
+using SignedData:
 
 ~~~
-ContentInfo.contentType = id-data
+ContentInfo.contentType = id-signedData
 ContentInfo.content
-   controlSequence
-      {101, id-cmc-transactionId, 10132985123483401}
-      {102, id-cmc-senderNonce, 10001}
-      {103, id-cmc-nonceReq, <NonceRequest>}
+   SignedData.encapContentInfo
+      eContentType = id-cct-PKIData
+      eContent
+         controlSequence
+            {101, id-cmc-transactionId, 10132985123483401}
+            {102, id-cmc-senderNonce, 10001}
+            {103, id-cmc-nonceReq, <NonceRequest>}
 
-ContentInfo.contentType = id-data
+ContentInfo.contentType = id-signedData
 ContentInfo.content
-   controlSequence
-      {101, id-cmc-transactionId, 10132985123483401}
-      {102, id-cmc-senderNonce, 10005}
-      {103, id-cmc-recipientNonce, 10001}
-      {104, id-cmc-nonceResp, <NonceResponse>}
+   SignedData.encapContentInfo
+      eContentType = id-cct-PKIResponse
+      eContent
+         controlSequence
+            {101, id-cmc-transactionId, 10132985123483401}
+            {102, id-cmc-senderNonce, 10005}
+            {103, id-cmc-recipientNonce, 10001}
+            {104, id-cmc-nonceResp, <NonceResponse>}
 ~~~
 
 To ensure that the nonce request and response messages are associated with the subsequent
@@ -726,8 +792,8 @@ used to associate the nonce exchange with the subsequent CSR exchange.
 
 In the event of an error, or if the CMC server is unable or unwilling to provide
 the requested nonce, the CMC server MAY return status information about the
-request using either an
-Extended CMC Status Info Control or a CMC Status Info Control, as defined in
+request using either an Extended CMC Status Info Control or a CMC Status Info
+Control, as defined in
 {{Section 6.1 of RFC10002}}.
 
 # IANA Considerations {#iana}
@@ -746,7 +812,7 @@ Segments" registry {{RFC9811}}:
 
 ### Information Type
 
-IANA is requested to register the following object identifier in the
+IANA is requested to register the following object identifiers in the
 "SMI Security for PKIX CMP Information Types" registry
 (1.3.6.1.5.5.7.4):
 
@@ -759,7 +825,7 @@ IANA is requested to register the following object identifier in the
 
 ### Well-Known URI Path Segment
 
-This document defines a new protocol registry group entitled "Enrollment over Secure
+IANA is requested to create a new registry group entitled "Enrollment over Secure
 Transport (EST)" (at <https://www.iana.org/assignments/est>) with a new "EST
 Well-Known URI Path Segments" registry for path segments below the
 `/.well-known/est` URI {{RFC8615}}. The registry contains three columns: Path
@@ -919,20 +985,20 @@ Change controller:
 ### CoAP Content-Format
 
 IANA is requested to register the following Content-Format in the "CoAP
-Content-Formats" subregistry within the "CoRE Parameters" registry
-{{RFC7252}}. This registration uses the IETF Review or IESG Approval range
+Content-Formats" registry within the "Constrained RESTful Environments (CoRE)
+Parameters" registry group {{RFC7252}}. This registration uses the IETF Review or IESG Approval range
 defined for that registry.
 
-| Media Type | ID | Reference |
-| --- | --- | --- |
-| application/est-attestation-freshness+cbor | TBD3 | This-RFC |
+| Content Type | Content Coding | ID | Reference |
+| --- | --- | --- | --- |
+| application/est-attestation-freshness+cbor | - | TBD3 | This-RFC |
 
 
 ## CMC
 
 ### Control
 
-IANA is requested to register the following object identifier in the
+IANA is requested to register the following object identifiers in the
 "SMI Security for PKIX CMC Controls" registry (1.3.6.1.5.5.7.7):
 
 | Decimal | Description | Reference |
@@ -954,7 +1020,7 @@ OID is defined in {{asn1}}.
 
 When the CA/RA is requested to provide a nonce to an end entity, it
 can generate the nonce locally or obtain it through an interaction
-with the Verifier. According to the IETF RATS architecture {{RFC9334}},
+with the Verifier. According to the RATS Architecture {{RFC9334}},
 the Verifier is responsible for validating Evidence about an Attester
 and generating Attestation Results for use by a Relying Party.
 
@@ -969,9 +1035,9 @@ use, as specific nonce lengths may be required by the end entity. This
 specification assumes that the CA/RA possesses knowledge, either
 out-of-band or through the len field in the nonce request message,
 regarding the required nonce length for the attestation technology.
-Nonces of incorrect length may cause the attestation to fail.
+Nonces of incorrect length may cause the attestation procedure to fail.
 
-For instance, the PSA attestation token {{RFC9783}}
+For instance, the Platform Security Architecture (PSA) attestation token {{RFC9783}}
 supports nonce lengths of 32, 48, and 64 bytes. Other attestation
 technologies employ nonces of similar lengths.
 
@@ -988,34 +1054,31 @@ MAY include parameters or metadata needed to apply, identify, or validate
 a deterministic nonce transformation defined by the attestation statement
 type.
 
-While this specification does not address the semantics of the attestation API
-or the underlying software/hardware architecture, the API returns Evidence from
-the Attester or Attestation Result from the Verifyer in a format specific to the attestation technology used and
-identified by the `AttestationStatement` type. The returned Evidence or Attestation Result is encapsulated
+This specification does not address the semantics of the application programming
+interface (API) used to interact with the Attester or the Verifier, or the underlying
+software/hardware architecture. This API returns Evidence from the Attester or an
+Attestation Result from the Verifier in a format specific to the attestation
+technology used and identified by the `AttestationStatement` type. The returned Evidence or Attestation Result is encapsulated
 in the `AttestationStatement` within the `AttestationBundle` carried in the CSR, as
 defined in {{I-D.ietf-lamps-csr-attestation}}. The software generating the CSR
 treats the attestation statement payload as an opaque blob and does not
-interpret its format. It is crucial to note that the nonce is included in the
-Attestation, either implicitly or explicitly, and MUST NOT be conveyed in CSR
+interpret its format. The nonce is included in the
+attestation statement, either implicitly or explicitly, and MUST NOT be conveyed in CSR
 structures outside of the attestation statement payload.
 
-The freshness established by a nonce applies to the Attestation
+The freshness established by a nonce applies to the attestation statement
 to which the nonce is bound, according to the applicable attestation
 technology. This specification does not assign independent freshness semantics
-to the individual claims contained in Attestations. Whether
-a claim represents current state, historical state, configuration state, or
+to the individual Claims contained in attestation statements. Whether
+a Claim represents current state, historical state, configuration state, or
 measurement results is determined by the attestation technology, the
 applicable appraisal policy, and the processing rules of the Verifier or
-Relying Party. This specification does not assign independent freshness semantics
-to other claims contained in the Attestations. The interpretation of any other claim,
-including whether it represents current state, historical state, configuration
-state, or measurement results, is defined by the attestation technology, the
-appraisal policy, and the Verifier or Relying Party processing rules.
+Relying Party.
 
 Using nonces causes the CA/RA to create state for outstanding
 freshness challenges. This state increases the attack surface for denial-of-service
 attacks, for example by causing the CA/RA to allocate memory for many
-nonce requests that never result in corresponding Attestation. The CA/RA SHOULD
+nonce requests that never result in corresponding attestation statements. The CA/RA SHOULD
 reduce this exposure by limiting nonce lifetimes, bounding the number of
 outstanding nonces, applying rate limits, associating nonce state with an
 authenticated or otherwise constrained requester where possible, and promptly
@@ -1038,14 +1101,13 @@ together with the nonce can reveal privacy-sensitive or
 deployment-sensitive information, such as platform topology, certificate
 identifiers, or measurement selections.
 
-{{RFC9334}} defines the IETF remote attestation architecture and
-extensively discusses nonce-based freshness. Specific attestation
+The RATS Architecture {{RFC9334}} extensively discusses nonce-based freshness. Specific attestation
 technology specifications such as {{RFC9711}} and {{RFC9783}} offer
 guidance on replay protection using nonces. This document defers specific
 recommendations to those specifications.
 
-If an attestation technology or Composite Attester profile transforms a
-received nonce before embedding it in Attestations, that transformation MUST
+If an attestation technology or composite device profile transforms a
+received nonce before embedding it in attestation statements, that transformation MUST
 be deterministic and MUST preserve at least the minimum entropy required
 by the attestation technology. The defining specification MUST ensure
 that the Verifier has enough information to reconstruct or validate the
@@ -1143,26 +1205,28 @@ The following module adheres to ASN.1 specifications {{X.680}} and
 <CODE BEGINS>
 
 Att-Fresh-Req
-  { iso(1) identified-organization(3) dod(6) internet(1)
-  security(5) mechanisms(5) pkix(7) id-mod(0)
-  id-mod-att-fresh-req (TBDMOD) }
+    { iso(1) identified-organization(3) dod(6) internet(1)
+      security(5) mechanisms(5) pkix(7) id-mod(0)
+      id-mod-att-fresh-req(TBDMOD) }
 
 DEFINITIONS IMPLICIT TAGS ::=
 BEGIN
+
 EXPORTS ALL;
+
 IMPORTS
 
 id-it
-  FROM PKIXCMP-2023
-    { iso(1) identified-organization(3) dod(6) internet(1)
-      security(5) mechanisms(5) pkix(7) id-mod(0)
-      id-mod-cmp2023-02(116) }
+    FROM PKIXCMP-2023
+        { iso(1) identified-organization(3) dod(6) internet(1)
+          security(5) mechanisms(5) pkix(7) id-mod(0)
+          id-mod-cmp2023-02(116) }
 
 id-cmc, CMC-CONTROL
-FROM EnrollmentMessageSyntax-2025
-   { iso(1) identified-organization(3) dod(6) internet(1)
-     security(5) mechanisms(5) pkix(7) id-mod(0)
-     id-mod-enrollMsgSyntax-2025(124) }
+    FROM EnrollmentMessageSyntax-2025
+        { iso(1) identified-organization(3) dod(6) internet(1)
+          security(5) mechanisms(5) pkix(7) id-mod(0)
+          id-mod-enrollMsgSyntax-2025(124) }
 
 ;
 
@@ -1171,66 +1235,68 @@ FROM EnrollmentMessageSyntax-2025
 ATTESTATION-NONCE-REQUEST ::= TYPE-IDENTIFIER
 
 AttestationNonceRequestSet ATTESTATION-NONCE-REQUEST ::= {
-   ... -- None defined in this document --
+    ... -- None defined in this document --
 }
 
 ATTESTATION-NONCE-RESPONSE ::= TYPE-IDENTIFIER
 
 AttestationNonceResponseSet ATTESTATION-NONCE-RESPONSE ::= {
-   ... -- None defined in this document --
+    ... -- None defined in this document --
 }
 
 NonceRequestTypeInfo ::= SEQUENCE {
-    type ATTESTATION-NONCE-REQUEST.&id(
-                 {AttestationNonceRequestSet}),
+    type         ATTESTATION-NONCE-REQUEST.&id(
+                     {AttestationNonceRequestSet}),
     -- identifies the nonce-request syntax for the selected
     --   attestation statement type
-    reqInfo  ATTESTATION-NONCE-REQUEST.&Type(
-                 {AttestationNonceRequestSet}{@type}) OPTIONAL
+    reqInfo      ATTESTATION-NONCE-REQUEST.&Type(
+                     {AttestationNonceRequestSet}{@type}) OPTIONAL
     -- contains type-specific nonce-request information
 }
 
 NonceResponseTypeInfo ::= SEQUENCE {
-    type ATTESTATION-NONCE-RESPONSE.&id(
-                 {AttestationNonceResponseSet}),
+    type         ATTESTATION-NONCE-RESPONSE.&id(
+                     {AttestationNonceResponseSet}),
     -- identifies the nonce-response syntax for the selected
     --   attestation statement type
-    respInfo ATTESTATION-NONCE-RESPONSE.&Type(
-                 {AttestationNonceResponseSet}{@type}) OPTIONAL
+    respInfo     ATTESTATION-NONCE-RESPONSE.&Type(
+                     {AttestationNonceResponseSet}{@type}) OPTIONAL
     -- contains type-specific nonce-response information
 }
 
- NonceRequest ::= SEQUENCE {
-    len      INTEGER (8..64) OPTIONAL,
+NonceRequest ::= SEQUENCE {
+    len          INTEGER (8..64) OPTIONAL,
     -- indicates the desired length of the requested nonce
-    reqTypeInfo NonceRequestTypeInfo OPTIONAL
- }
+    reqTypeInfo  NonceRequestTypeInfo OPTIONAL
+}
 
- NonceResponse ::= SEQUENCE {
-    nonce    OCTET STRING (SIZE(0 | 8..64)),
+NonceResponse ::= SEQUENCE {
+    nonce        OCTET STRING (SIZE(0 | 8..64)),
     -- contains the nonce, preferably of length len
     -- a zero-length OCTET STRING indicates that no proof of
     --   freshness is required
-    expiry   INTEGER (0..MAX) OPTIONAL,
+    expiry       INTEGER (0..MAX) OPTIONAL,
     -- hint indicating how long in seconds the nonce issuer
     --   expects the nonce to remain acceptable
     respTypeInfo NonceResponseTypeInfo OPTIONAL
- }
- id-it-nonceRequest OBJECT IDENTIFIER ::= { id-it TBD1 }
-    NonceRequestValue ::= NonceRequest
+}
 
- id-it-nonceResponse OBJECT IDENTIFIER ::= { id-it TBD2 }
-    NonceResponseValue ::= NonceResponse
+id-it-nonceRequest OBJECT IDENTIFIER ::= { id-it TBD1 }
+NonceRequestValue ::= NonceRequest
 
- cmc-nonceReq CMC-CONTROL ::=
-     { NonceRequest IDENTIFIED BY id-cmc-nonceReq }
- id-cmc-nonceReq OBJECT IDENTIFIER ::= { id-cmc TBD4 }
+id-it-nonceResponse OBJECT IDENTIFIER ::= { id-it TBD2 }
+NonceResponseValue ::= NonceResponse
 
- cmc-nonceResp CMC-CONTROL ::=
-     { NonceResponse IDENTIFIED BY id-cmc-nonceResp }
- id-cmc-nonceResp OBJECT IDENTIFIER ::= { id-cmc TBD5 }
+cmc-nonceReq CMC-CONTROL ::=
+    { NonceRequest IDENTIFIED BY id-cmc-nonceReq }
+id-cmc-nonceReq OBJECT IDENTIFIER ::= { id-cmc TBD4 }
+
+cmc-nonceResp CMC-CONTROL ::=
+    { NonceResponse IDENTIFIED BY id-cmc-nonceResp }
+id-cmc-nonceResp OBJECT IDENTIFIER ::= { id-cmc TBD5 }
 
 END
+
 <CODE ENDS>
 ~~~
 
