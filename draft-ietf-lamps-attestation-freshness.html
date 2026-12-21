@@ -10,7 +10,7 @@
 <meta content="Joe Mandel" name="author">
 <meta content="Sean Turner" name="author">
 <meta content="
-       Attestation statements included in a Certificate Signing Request (CSR) may convey Evidence or Attestation Results. During certificate enrollment, a Certification Authority or Registration Authority (CA/RA), acting as a Relying Party, may need to determine whether the conveyed attestation information satisfies its freshness requirements. 
+       Attestation statements included in a Certificate Signing Request (CSR) may convey Evidence or Attestation Results. During certificate enrollment, a Certification Authority or Registration Authority (CA/RA), acting as a Relying Party, may need to determine whether the conveyed attestation statements satisfy its freshness requirements. 
        One mechanism for establishing freshness is the use of nonces. Depending on the attestation model and the underlying attestation technology, a nonce provided by the CA/RA can be used to establish the freshness of Evidence or Attestation Results. 
        This document specifies how an end entity requests such a nonce from a CA/RA using certificate lifecycle management protocols. It defines nonce request and response message formats and their protocol bindings for the Certificate Management Protocol (CMP), Enrollment over Secure Transport (EST), and Certificate Management over CMS (CMC), including optional attestation-type-specific information. 
     " name="description">
@@ -1097,9 +1097,24 @@ svg {
 <h1 id="title">Requesting a Freshness Nonce for Attestations in Certificate Signing Requests</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">Attestation statements included in a Certificate Signing Request (CSR) may convey Evidence or Attestation Results. During certificate enrollment, a Certification Authority or Registration Authority (CA/RA), acting as a Relying Party, may need to determine whether the conveyed attestation information satisfies its freshness requirements.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">Attestation statements included in a Certificate Signing Request (CSR) may convey Evidence or Attestation Results. During certificate enrollment, a Certification Authority or Registration Authority (CA/RA), acting as a Relying Party, may need to determine whether the conveyed attestation statements satisfy its freshness requirements.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 <p id="section-abstract-2">One mechanism for establishing freshness is the use of nonces. Depending on the attestation model and the underlying attestation technology, a nonce provided by the CA/RA can be used to establish the freshness of Evidence or Attestation Results.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 <p id="section-abstract-3">This document specifies how an end entity requests such a nonce from a CA/RA using certificate lifecycle management protocols. It defines nonce request and response message formats and their protocol bindings for the Certificate Management Protocol (CMP), Enrollment over Secure Transport (EST), and Certificate Management over CMS (CMC), including optional attestation-type-specific information.<a href="#section-abstract-3" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-ietf-lamps-attestation-freshness/">https://datatracker.ietf.org/doc/draft-ietf-lamps-attestation-freshness/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">
+        Discussion of this document takes place on the
+        Limited Additional Mechanisms for PKIX and SMIME (LAMPS) Working Group mailing list (<span><a href="mailto:spasm@ietf.org">mailto:spasm@ietf.org</a></span>),
+        which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/spasm/">https://mailarchive.ietf.org/arch/browse/spasm/</a></span>.
+        Subscribe at <span><a href="https://www.ietf.org/mailman/listinfo/spasm/">https://www.ietf.org/mailman/listinfo/spasm/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/lamps-wg/lamps-attestation-freshness">https://github.com/lamps-wg/lamps-attestation-freshness</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
 </section>
 <div id="status-of-memo">
 <section id="section-boilerplate.1">
@@ -1265,11 +1280,11 @@ svg {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1"><span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span> specifies how attestation statements can be conveyed in a Certificate Signing Request (CSR) using PKCS#10 <span>[<a href="#RFC2986" class="cite xref">RFC2986</a>]</span> or the Certificate Request Message Format (CRMF) <span>[<a href="#RFC4211" class="cite xref">RFC4211</a>]</span>. These statements can contain Evidence, Endorsements, or Attestation Results, as described in the RATS Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> and in <span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">During certificate enrollment, a Certification Authority or Registration Authority (CA/RA) acts as a Relying Party that uses attestation information to support its certificate issuance decision. When Evidence is conveyed in a CSR, it is appraised by a Verifier, which may be co-located with the CA/RA. When an Attestation Result is conveyed, the CA/RA evaluates that result according to its appraisal policy. In either case, the CA/RA may require the attestation information to satisfy freshness requirements applicable to the current certificate enrollment transaction.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3"><span><a href="https://rfc-editor.org/rfc/rfc9334#section-10" class="relref">Section 10</a> of [<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> describes several mechanisms for establishing the freshness of Evidence and Attestation Results, including timestamps, nonces, and epoch identifiers. A nonce-based mechanism allows an appraising entity to associate the production of Evidence or an Attestation Result with a particular challenge. However, establishing the freshness of Evidence or an Attestation Result does not necessarily establish the recency of each individual claim contained in it.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-1"><span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span> specifies how attestation statements can be conveyed in a Certificate Signing Request (CSR) using Public-Key Cryptography Standards (PKCS) #10 <span>[<a href="#RFC2986" class="cite xref">RFC2986</a>]</span> or the Certificate Request Message Format (CRMF) <span>[<a href="#RFC4211" class="cite xref">RFC4211</a>]</span>. These statements can contain Evidence, Endorsements, or Attestation Results, as described in the Remote ATtestation procedureS (RATS) Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> and in <span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">During certificate enrollment, a Certification Authority or Registration Authority (CA/RA) acts as a Relying Party that uses attestation statements to support its certificate issuance decision. When Evidence is conveyed in a CSR, it is appraised by a Verifier, which may be co-located with the CA/RA. When an Attestation Result is conveyed, the CA/RA evaluates that result according to its appraisal policy. In either case, the CA/RA may require the attestation statements to satisfy freshness requirements applicable to the current certificate enrollment transaction.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3"><span><a href="https://rfc-editor.org/rfc/rfc9334#section-10" class="relref">Section 10</a> of [<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> describes several mechanisms for establishing the freshness of Evidence and Attestation Results, including timestamps, nonces, and epoch identifiers. A nonce-based mechanism allows an appraising entity to associate the production of Evidence or an Attestation Result with a particular challenge. However, establishing the freshness of Evidence or an Attestation Result does not necessarily establish the recency of each individual Claim contained in it.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4"><span><a href="https://rfc-editor.org/rfc/rfc9334#section-5" class="relref">Section 5</a> of [<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> describes two attestation models: the Background-Check Model and the Passport Model. In the Background-Check Model, Evidence is conveyed to the CA/RA and appraised by a Verifier. A nonce provided by the CA/RA can be used by the Attester when producing Evidence. In the Passport Model, the CA/RA receives an Attestation Result produced by a Verifier. Freshness of this result can be established using different mechanisms, including timestamps or nonces. When a nonce provided by the CA/RA is used, the applicable attestation technology needs to support a verifiable binding between that nonce and the Attestation Result.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">This document specifies how an end entity can request a nonce from a CA/RA using certificate lifecycle management protocols, namely Certificate Management Protocol (CMP) <span>[<a href="#RFC9810" class="cite xref">RFC9810</a>]</span>, Enrollment over Secure Transport (EST) <span>[<a href="#RFC7030" class="cite xref">RFC7030</a>]</span>, and Certificate Management over CMS (CMC) <span>[<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>. The nonce request and response messages can be used to obtain a nonce for the production of Evidence or Attestation Results, depending on the applicable attestation model and technology.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-5">This document specifies how an end entity can request a nonce from a CA/RA using certificate lifecycle management protocols, namely Certificate Management Protocol (CMP) <span>[<a href="#RFC9810" class="cite xref">RFC9810</a>]</span>, Enrollment over Secure Transport (EST) <span>[<a href="#RFC7030" class="cite xref">RFC7030</a>]</span>, and Certificate Management over Cryptographic Message Syntax (CMS), also known as CMC <span>[<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>. The nonce request and response messages can be used to obtain a nonce for the production of Evidence or Attestation Results, depending on the applicable attestation model and technology.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <p id="section-1-6">The specification defines the transport of the nonce and optional attestation-type-specific information. It does not define how nonces are incorporated into Evidence or Attestation Results, how the corresponding freshness checks are performed, or how the underlying attestation protocols operate.<a href="#section-1-6" class="pilcrow">¶</a></p>
 <p id="section-1-7">The following topics are also outside the scope of this document and are either covered by other specifications or left to implementations and deployments:<a href="#section-1-7" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -1301,9 +1316,16 @@ svg {
 "OPTIONAL" in this document are to be interpreted as described in
 BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they appear in all
 capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">This document uses RATS and PKIX terminology as described in
+<p id="section-2-2">This document uses RATS and Public Key Infrastructure using X.509 (PKIX)
+terminology as described in
 <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-lamps-csr-attestation-35#section-3" class="relref">Section 3</a> of [<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>. It also uses terminology from
 the applicable certificate lifecycle management protocols: CMP <span>[<a href="#RFC9810" class="cite xref">RFC9810</a>]</span>, EST <span>[<a href="#RFC7030" class="cite xref">RFC7030</a>]</span>, and CMC <span>[<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-3">The term "attestation statement" is used as in <span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>
+and refers to the content conveyed in an <code>AttestationStatement</code> structure. In this
+document, the relevant attestation statements are those that convey Evidence or
+Attestation Results, since freshness requirements apply to them. The terms
+"Evidence" and "Attestation Result" are used when the distinction matters.
+<code>AttestationStatement</code> and <code>AttestationBundle</code> denote the corresponding ASN.1 types.<a href="#section-2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="Architecture">
@@ -1311,7 +1333,7 @@ the applicable certificate lifecycle management protocols: CMP <span>[<a href="#
       <h2 id="name-architecture-and-message-fo">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-architecture-and-message-fo" class="section-name selfRef">Architecture and Message Formats</a>
       </h2>
-<p id="section-3-1">According to <span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>, a CSR can contain an <code>AttestationBundle</code> consisting of multiple <code>AttestationStatement</code> structures and multiple certificates for validating those Attestations. An Attestation can contain Evidence or an Attestation Result that may require a freshness proof. This document describes how an end entity can use CMP <span>[<a href="#RFC9810" class="cite xref">RFC9810</a>]</span>, EST <span>[<a href="#RFC7030" class="cite xref">RFC7030</a>]</span>, and CMC <span>[<a href="#RFC10002" class="cite xref">RFC10002</a>]</span> to request a freshness nonce from the CA/RA for Attestations to be included in a CSR.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-1">According to <span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>, a CSR can contain an <code>AttestationBundle</code> consisting of multiple <code>AttestationStatement</code> structures and multiple certificates for validating those attestation statements. An attestation statement can contain Evidence or an Attestation Result that may require a freshness proof. This document describes how an end entity can use CMP <span>[<a href="#RFC9810" class="cite xref">RFC9810</a>]</span>, EST <span>[<a href="#RFC7030" class="cite xref">RFC7030</a>]</span>, and CMC <span>[<a href="#RFC10002" class="cite xref">RFC10002</a>]</span> to request a freshness nonce from the CA/RA for attestation statements to be included in a CSR.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <p id="section-3-2">The end entity sends a nonce request message with the following fields:<a href="#section-3-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3-3.1">
@@ -1333,23 +1355,23 @@ CA/RA requires to generate <code>respInfo</code>.<a href="#section-3-3.2.2.2.1" 
 </li>
       </ul>
 <p id="section-3-4">The CA/RA can return the requested nonce in a nonce response message together
-with information specific to the generation of the Attestation.<a href="#section-3-4" class="pilcrow">¶</a></p>
+with information specific to the generation of the attestation statement.<a href="#section-3-4" class="pilcrow">¶</a></p>
 <p id="section-3-5">The nonce response message has the following fields:<a href="#section-3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3-6.1">
           <p id="section-3-6.1.1"><code>nonce</code>: This field MUST contain the nonce if the CA/RA is able and willing to
 provide it. If a specific length was requested, the CA/RA SHOULD provide a
-nonce of that size. If the CA/RA doesn't need a proof of freshness, the nonce MUST be zero-length.<a href="#section-3-6.1.1" class="pilcrow">¶</a></p>
+nonce of that size. If the CA/RA does not need a proof of freshness, the nonce MUST be zero-length.<a href="#section-3-6.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-3-6.2">
           <p id="section-3-6.2.1"><code>expiry</code>: In this OPTIONAL field, the CA/RA can indicate in seconds, as a
 non-negative integer value, how long it expects the nonce to remain acceptable;
-the response therefore needs to be conveyed promptly. The field is only a hint
-to the end entity about how long the CA/RA (Relying Party and possibly the Verifier)
-anticipate storing state. If this field is absent, no indication about the
-expected lifetime of the nonce is provided. An end entity MAY send Attestations
-containing this nonce even after the indicated period has elapsed. It is then
-up to the CA/RA to decide whether to accept the Attestations.<a href="#section-3-6.2.1" class="pilcrow">¶</a></p>
+the end entity therefore needs to convey the CSR containing the attestation
+statements promptly. The field is only a hint to the end entity about how long the CA/RA
+(Relying Party and possibly the Verifier) anticipates storing state. If this field is absent, no indication about the
+expected lifetime of the nonce is provided. An end entity MAY send attestation
+statements containing this nonce even after the indicated period has elapsed. It
+is then up to the CA/RA to decide whether to accept the attestation statements.<a href="#section-3-6.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-3-6.3">
           <p id="section-3-6.3.1"><code>respTypeInfo</code>: This OPTIONAL structure groups the type-specific information
@@ -1362,24 +1384,26 @@ message.<a href="#section-3-6.3.2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3-6.3.2.2">
               <p id="section-3-6.3.2.2.1"><code>respInfo</code>: This OPTIONAL field contains the type-specific content requested
-by the end entity for generating the Attestations.<a href="#section-3-6.3.2.2.1" class="pilcrow">¶</a></p>
+by the end entity for generating the attestation statements.<a href="#section-3-6.3.2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </li>
       </ul>
 <p id="section-3-7">This document does not further specify the content of the <code>reqInfo</code> and <code>respInfo</code>
 structures; those structures must be defined elsewhere. Each definition must
-assign an object identifier and specify the exact content of the corresponding
+assign an object identifier (OID) and specify the exact content of the corresponding
 field. The definition of the <code>reqInfo</code> structure must also specify the type of the expected
 <code>respInfo</code> structure. The message structure and the <code>reqInfo</code> or <code>respInfo</code> structures
-can use different encodings. For example, an ASN.1 message can contain <code>reqInfo</code> or
-<code>respInfo</code> encoded as JSON, if necessary. The <code>reqInfo</code> structure may be used to
+can use different encodings. For example, an Abstract Syntax Notation One (ASN.1)
+<span>[<a href="#X.680" class="cite xref">X.680</a>]</span> message can contain <code>reqInfo</code> or <code>respInfo</code> encoded as JavaScript Object
+Notation (JSON) <span>[<a href="#RFC8259" class="cite xref">RFC8259</a>]</span>, if necessary. The <code>reqInfo</code> structure may be used to
 provide the required information to the CA/RA to route the nonce request
 to the appropriate Verifier when multiple Verifiers are supported. The <code>respInfo</code>
 structure may be used to convey Generic Information Elements
 (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-rats-reference-interaction-models-20#section-6" class="relref">Section 6</a> of [<a href="#I-D.ietf-rats-reference-interaction-models" class="cite xref">I-D.ietf-rats-reference-interaction-models</a>]</span>) such as Attesting
 Environment IDs and Claim Selection. <a href="#appx-tpm-pcr-example" class="auto internal xref">Appendix A</a> provides an
-informative example using a TPM PCR selection.<a href="#section-3-7" class="pilcrow">¶</a></p>
+informative example using a Trusted Platform Module (TPM) Platform Configuration
+Register (PCR) selection.<a href="#section-3-7" class="pilcrow">¶</a></p>
 <p id="section-3-8">The generic message flow in the Background-Check Model between the end entity and the CA/RA is shown in <a href="#fig-msgFlow" class="auto internal xref">Figure 1</a>.<a href="#section-3-8" class="pilcrow">¶</a></p>
 <span id="name-message-flow-in-background-"></span><div id="fig-msgFlow">
 <figure id="figure-1">
@@ -1432,8 +1456,8 @@ informative example using a TPM PCR selection.<a href="#section-3-7" class="pilc
                 <text x="80" y="228">nonce</text>
                 <text x="72" y="260">CSR</text>
                 <text x="108" y="260">with</text>
-                <text x="180" y="260">Attestations</text>
-                <text x="332" y="292">Attestations</text>
+                <text x="164" y="260">Evidence</text>
+                <text x="316" y="292">Evidence</text>
                 <text x="328" y="324">Attestation</text>
                 <text x="408" y="324">Results</text>
                 <text x="104" y="356">certificate</text>
@@ -1442,32 +1466,30 @@ informative example using a TPM PCR selection.<a href="#section-3-7" class="pilc
 </div>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
-<a href="#name-message-flow-in-background-" class="selfRef">Message Flow in Background Check Model</a>
+<a href="#name-message-flow-in-background-" class="selfRef">Message Flow in Background-Check Model</a>
         </figcaption></figure>
 </div>
 <p id="section-3-10">The nonce request and response messages MUST be transferred within the same
-PKI management operation context provided by the certificate lifecycle management
-protocol being used, just as the certification request and response messages are,
-so that the CA/RA can unambiguously associate the provided nonce with the Attestations
-in the CSR.
-This association is required because the CA/RA treats the Attestations carried in the
-CSR as opaque and therefore cannot rely on inspecting the Attestations to determine
+Public Key Infrastructure (PKI) management operation context as the certification
+request and response messages. This context is provided by the certificate lifecycle
+management protocol being used and allows the CA/RA to unambiguously associate the
+provided nonce with the attestation statements in the CSR.
+This association is required because the CA/RA treats the attestation statements carried
+in the CSR as opaque and therefore cannot rely on inspecting them to determine
 which previously issued nonce applies to that CSR.<a href="#section-3-10" class="pilcrow">¶</a></p>
 <p id="section-3-11">The nonce request and nonce response messages allow the end entity to request
 only one nonce and one <code>respInfo</code> structure from the CA/RA. If the end entity
 wants to include multiple attestation statements in a CSR, it can use the
-Composite Attester model described in <span><a href="https://rfc-editor.org/rfc/rfc9334#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> and
-<span>[<a href="#I-D.richardson-rats-composite-attesters" class="cite xref">I-D.richardson-rats-composite-attesters</a>]</span>, i.e., together with a conceptual
-message wrapper (CMW) <span>[<a href="#I-D.ietf-rats-msg-wrap" class="cite xref">I-D.ietf-rats-msg-wrap</a>]</span> structure, as described in
-<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-lamps-csr-attestation-35#section-4.3" class="relref">Section 4.3</a> of [<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>. The Lead Attester
+composite device model described in <span><a href="https://rfc-editor.org/rfc/rfc9334#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> together with
+a Conceptual Messages Wrapper (CMW) <span>[<a href="#RFC9999" class="cite xref">RFC9999</a>]</span> structure, as described in
+<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-lamps-csr-attestation-35#section-4.3" class="relref">Section 4.3</a> of [<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>. The lead Attester
 should then pass the nonce, or a value derived from it if the selected
 attestation statement type defines a deterministic nonce transformation
-(see <a href="#operations" class="auto internal xref">Section 8</a>), to the sub-Attesters. Based on Figure 2 of
-<span>[<a href="#I-D.richardson-rats-composite-attesters" class="cite xref">I-D.richardson-rats-composite-attesters</a>]</span>, <a href="#fig-lead-Attester" class="auto internal xref">Figure 2</a> shows an
+(see <a href="#operations" class="auto internal xref">Section 8</a>), to the sub-Attesters. <a href="#fig-lead-Attester" class="auto internal xref">Figure 2</a> shows an
 example of how a nonce can be distributed among several Attesters in an end
 entity. If multiple <code>respInfo</code> structures are required, the <code>reqInfo</code> and <code>respInfo</code>
 structures can also use a CMW.<a href="#section-3-11" class="pilcrow">¶</a></p>
-<span id="name-class-1-composite-attester-"></span><div id="fig-lead-Attester">
+<span id="name-composite-device-in-the-bac"></span><div id="fig-lead-Attester">
 <figure id="figure-2">
         <div id="section-3-12.1">
           <div class="alignLeft art-svg artwork" id="section-3-12.1.1">
@@ -1580,7 +1602,7 @@ structures can also use a CMW.<a href="#section-3-11" class="pilcrow">¶</a></p>
 </div>
 </div>
 <figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
-<a href="#name-class-1-composite-attester-" class="selfRef">Class 1 Composite Attester in the Background-Check Model</a>
+<a href="#name-composite-device-in-the-bac" class="selfRef">Composite Device in the Background-Check Model</a>
         </figcaption></figure>
 </div>
 <p id="section-3-13">The interaction between the end entity and the CA/RA in the Background-Check Model is illustrated in <a href="#fig-msg" class="auto internal xref">Figure 3</a>.<a href="#section-3-13" class="pilcrow">¶</a></p>
@@ -1685,8 +1707,9 @@ structures can also use a CMW.<a href="#section-3-11" class="pilcrow">¶</a></p>
         </figcaption></figure>
 </div>
 <p id="section-3-15">The following sections define the generic data structures for nonce request and
-nonce response message content. CMP and CMC use ASN.1, while EST uses JSON and CBOR,
-both defined using CDDL.<a href="#section-3-15" class="pilcrow">¶</a></p>
+nonce response message content. CMP and CMC use ASN.1, while EST uses JSON and
+Concise Binary Object Representation (CBOR) <span>[<a href="#RFC8949" class="cite xref">RFC8949</a>]</span>, both defined using the
+Concise Data Definition Language (CDDL) <span>[<a href="#RFC8610" class="cite xref">RFC8610</a>]</span>.<a href="#section-3-15" class="pilcrow">¶</a></p>
 <div id="ASN.1">
 <section id="section-3.1">
         <h3 id="name-asn1-representation">
@@ -1699,51 +1722,53 @@ that the CA/RA does not require proof of freshness for the upcoming certificatio
 <div class="alignLeft art-text artwork" id="section-3.1-2">
 <pre>
 ATTESTATION-NONCE-REQUEST ::= TYPE-IDENTIFIER
+
 AttestationNonceRequestSet ATTESTATION-NONCE-REQUEST ::= {
-   ... -- None defined in this document --
+    ... -- None defined in this document --
 }
 
 ATTESTATION-NONCE-RESPONSE ::= TYPE-IDENTIFIER
+
 AttestationNonceResponseSet ATTESTATION-NONCE-RESPONSE ::= {
-   ... -- None defined in this document --
+    ... -- None defined in this document --
 }
 
 NonceRequestTypeInfo ::= SEQUENCE {
-    type ATTESTATION-NONCE-REQUEST.&amp;id(
-                 {AttestationNonceRequestSet}),
+    type         ATTESTATION-NONCE-REQUEST.&amp;id(
+                     {AttestationNonceRequestSet}),
     -- identifies the nonce-request syntax for the selected
     --   attestation statement type
-    reqInfo  ATTESTATION-NONCE-REQUEST.&amp;Type(
-                 {AttestationNonceRequestSet}{@type}) OPTIONAL
+    reqInfo      ATTESTATION-NONCE-REQUEST.&amp;Type(
+                     {AttestationNonceRequestSet}{@type}) OPTIONAL
     -- contains type-specific nonce-request information
 }
 
 NonceResponseTypeInfo ::= SEQUENCE {
-    type ATTESTATION-NONCE-RESPONSE.&amp;id(
-                 {AttestationNonceResponseSet}),
+    type         ATTESTATION-NONCE-RESPONSE.&amp;id(
+                     {AttestationNonceResponseSet}),
     -- identifies the nonce-response syntax for the selected
     --   attestation statement type
-    respInfo ATTESTATION-NONCE-RESPONSE.&amp;Type(
-                 {AttestationNonceResponseSet}{@type}) OPTIONAL
+    respInfo     ATTESTATION-NONCE-RESPONSE.&amp;Type(
+                     {AttestationNonceResponseSet}{@type}) OPTIONAL
     -- contains type-specific nonce-response information
 }
 
- NonceRequest ::= SEQUENCE {
-    len      INTEGER (8..64) OPTIONAL,
+NonceRequest ::= SEQUENCE {
+    len          INTEGER (8..64) OPTIONAL,
     -- indicates the desired length of the requested nonce
-    reqTypeInfo NonceRequestTypeInfo OPTIONAL
- }
+    reqTypeInfo  NonceRequestTypeInfo OPTIONAL
+}
 
- NonceResponse ::= SEQUENCE {
-    nonce    OCTET STRING (SIZE(0 | 8..64)),
+NonceResponse ::= SEQUENCE {
+    nonce        OCTET STRING (SIZE(0 | 8..64)),
     -- contains the nonce, preferably of length len
     -- a zero-length OCTET STRING indicates that no proof of
     --   freshness is required
-    expiry   INTEGER (0..MAX) OPTIONAL,
+    expiry       INTEGER (0..MAX) OPTIONAL,
     -- hint indicating how long in seconds the nonce issuer
     --   expects the nonce to remain acceptable
     respTypeInfo NonceResponseTypeInfo OPTIONAL
- }
+}
 </pre><a href="#section-3.1-2" class="pilcrow">¶</a>
 </div>
 </section>
@@ -1757,8 +1782,9 @@ NonceResponseTypeInfo ::= SEQUENCE {
 request and nonce response message content. The nonce-request rule applies to
 both JSON and CBOR. The nonce-response-json and nonce-response-cbor rules define
 the encoding-specific representation of the nonce value. For JSON, the
-base64url-nonce rule captures the allowed character set and encoded length; the
-decoded nonce length requirements are specified in <a href="#EST-https" class="auto internal xref">Section 5.1</a>.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+base64url-nonce rule uses the <code>.b64u</code> control operator defined in <span>[<a href="#RFC9741" class="cite xref">RFC9741</a>]</span> to
+express that the text string is the unpadded base64url encoding of a nonce value
+between 8 and 64 bytes in length, see also <a href="#EST-https" class="auto internal xref">Section 5.1</a>.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <div class="lang-cddl sourcecode" id="section-3.2-2">
 <pre>
 nonce-request = {
@@ -1796,7 +1822,7 @@ nonce-response-type-info-cbor = {
 nonce-length = 8..64
 cbor-nonce = h'' / bstr .size (8..64)
 json-nonce = "" / base64url-nonce
-base64url-nonce = tstr .regexp "[A-Za-z0-9_-]{11,86}"
+base64url-nonce = tstr .b64u (bstr .size (8..64))
 dotted-decimal-oid = tstr
 </pre><a href="#section-3.2-2" class="pilcrow">¶</a>
 </div>
@@ -1832,7 +1858,6 @@ defined in <span><a href="https://rfc-editor.org/rfc/rfc9811#section-3.4" class=
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Operation</th>
             <th class="text-left" rowspan="1" colspan="1">Path segment</th>
-            <th class="text-left" rowspan="1" colspan="1">Details</th>
           </tr>
         </thead>
         <tbody>
@@ -1841,13 +1866,11 @@ defined in <span><a href="https://rfc-editor.org/rfc/rfc9811#section-3.4" class=
             <td class="text-left" rowspan="1" colspan="1">
               <code>getnonce</code>
 </td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <a href="#CMP" class="auto internal xref">Section 4</a>
-</td>
           </tr>
         </tbody>
       </table>
-<p id="section-4-5">When CMP is transferred over CoAP, the OPTIONAL <code>&lt;operation&gt;</code> path segment
+<p id="section-4-5">When CMP is transferred over the Constrained Application Protocol (CoAP)
+<span>[<a href="#RFC7252" class="cite xref">RFC7252</a>]</span>, the OPTIONAL <code>&lt;operation&gt;</code> path segment
 defined in <span><a href="https://rfc-editor.org/rfc/rfc9482#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9482" class="cite xref">RFC9482</a>]</span> MAY be used for the nonce request message.<a href="#section-4-5" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
         <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
@@ -1855,7 +1878,6 @@ defined in <span><a href="https://rfc-editor.org/rfc/rfc9482#section-2.1" class=
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Operation</th>
             <th class="text-left" rowspan="1" colspan="1">Path segment</th>
-            <th class="text-left" rowspan="1" colspan="1">Details</th>
           </tr>
         </thead>
         <tbody>
@@ -1864,27 +1886,48 @@ defined in <span><a href="https://rfc-editor.org/rfc/rfc9482#section-2.1" class=
             <td class="text-left" rowspan="1" colspan="1">
               <code>nonce</code>
 </td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <a href="#CMP" class="auto internal xref">Section 4</a>
-</td>
           </tr>
         </tbody>
       </table>
 <p id="section-4-7">To ensure that the nonce request and response messages are associated with the subsequent
 request and response messages used to transmit the CSR, the transaction identifier specified in
 <span><a href="https://rfc-editor.org/rfc/rfc9810#section-5.1.1" class="relref">Section 5.1.1</a> of [<a href="#RFC9810" class="cite xref">RFC9810</a>]</span> MUST be used.<a href="#section-4-7" class="pilcrow">¶</a></p>
-<p id="section-4-8">In the event of a possible error or if the CA/RA is unable or unwilling to
+<p id="section-4-8">The following example shows the relevant fields of a nonce request and nonce
+response message exchange in which the end entity requests a nonce with a
+length of 32 bytes:<a href="#section-4-8" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-4-9">
+<pre>
+PKIMessage.header
+   transactionID = &lt;T1&gt;
+   senderNonce   = &lt;N1&gt;
+PKIMessage.body
+   genm
+      {id-it-nonceRequest, NonceRequest {len 32}}
+
+PKIMessage.header
+   transactionID = &lt;T1&gt;
+   senderNonce   = &lt;N2&gt;
+   recipNonce    = &lt;N1&gt;
+PKIMessage.body
+   genp
+      {id-it-nonceResponse,
+       NonceResponse {nonce &lt;32 bytes&gt;, expiry 600}}
+</pre><a href="#section-4-9" class="pilcrow">¶</a>
+</div>
+<p id="section-4-10">The subsequent request message used to transmit the CSR, for example an
+<code>ir</code>, <code>cr</code>, <code>kur</code>, or <code>p10cr</code> message, uses the same <code>transactionID</code> value
+<code>&lt;T1&gt;</code>.<a href="#section-4-10" class="pilcrow">¶</a></p>
+<p id="section-4-11">In the event of an error or if the CA/RA is unable or unwilling to
 provide the requested nonce, CMP offers several ways to indicate this. Which
-variant fits depends
-on the circumstances.<a href="#section-4-8" class="pilcrow">¶</a></p>
+variant fits depends on the circumstances.<a href="#section-4-11" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4-9.1">
-          <p id="section-4-9.1.1">Respond with an error message containing the <code>PKIFailureInfo</code> bit as defined in
-<span>[<a href="#RFC9810" class="cite xref">RFC9810</a>]</span>, see also <span>[<a href="#RFC9483" class="cite xref">RFC9483</a>]</span>.<a href="#section-4-9.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4-12.1">
+          <p id="section-4-12.1.1">Respond with an error message containing an appropriate <code>PKIFailureInfo</code> bit
+as defined in <span>[<a href="#RFC9810" class="cite xref">RFC9810</a>]</span>, see also <span>[<a href="#RFC9483" class="cite xref">RFC9483</a>]</span>.<a href="#section-4-12.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-4-9.2">
-          <p id="section-4-9.2.1">If HTTP or CoAP is used for transferring the general message, return a status code
-on transfer level as described in <span>[<a href="#RFC9811" class="cite xref">RFC9811</a>]</span> or <span>[<a href="#RFC9482" class="cite xref">RFC9482</a>]</span>.<a href="#section-4-9.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-4-12.2">
+          <p id="section-4-12.2.1">If HTTP or CoAP is used for transferring the general message, return a status code
+on transfer level as described in <span>[<a href="#RFC9811" class="cite xref">RFC9811</a>]</span> or <span>[<a href="#RFC9482" class="cite xref">RFC9482</a>]</span>.<a href="#section-4-12.2.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
@@ -1895,9 +1938,9 @@ on transfer level as described in <span>[<a href="#RFC9811" class="cite xref">RF
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-use-with-est" class="section-name selfRef">Use with EST</a>
       </h2>
 <p id="section-5-1">The nonce request and nonce response message content is conveyed as JSON <span>[<a href="#RFC8259" class="cite xref">RFC8259</a>]</span>
-or CBOR <span>[<a href="#RFC8949" class="cite xref">RFC8949</a>]</span> according to the CDDL definition, see <a href="#CDDL" class="auto internal xref">Section 3.2</a>, between end
-entity (EST client) and
-CA/RA (EST server). A compliant EST server MUST provide an EST endpoint with
+or CBOR <span>[<a href="#RFC8949" class="cite xref">RFC8949</a>]</span> according to the CDDL definition, see <a href="#CDDL" class="auto internal xref">Section 3.2</a>, between the end
+entity (EST client) and the CA/RA (EST server). An EST server that supports this
+specification MUST provide an EST endpoint with
 the path segment <code>getnonce</code> when EST is transferred over HTTPS and with the path
 segment <code>nonce</code> when EST is transferred over secure CoAP.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-3">
@@ -1984,12 +2027,11 @@ status code and the nonce response message content MUST be encoded as a JSON obj
 The HTTP 200 status code MUST also be used if the nonce is a zero-length string.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 <p id="section-5.1-6">The EST server MUST include a Cache-Control header field <span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span> with the
 "no-store" directive in the nonce response to disable HTTP-level caching.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
-<p id="section-5.1-7">In the event of a possible error, the EST server MUST respond with an HTTP
+<p id="section-5.1-7">In the event of an error, the EST server MUST respond with an HTTP
 status code 400 (Bad Request) and MUST omit the nonce response message content. If the
 nonce request message has been made correctly, but the EST server is unable or
-unwilling to provide the requested nonce, it MUST respond with an HTTP 503
-(Service
-Unavailable).<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+unwilling to provide the requested nonce, it MUST respond with an HTTP status code
+503 (Service Unavailable).<a href="#section-5.1-7" class="pilcrow">¶</a></p>
 <p id="section-5.1-8">The EST server MAY request HTTP-based client authentication as described in
 <span><a href="https://rfc-editor.org/rfc/rfc7030#section-3.2.3" class="relref">Section 3.2.3</a> of [<a href="#RFC7030" class="cite xref">RFC7030</a>]</span>.<a href="#section-5.1-8" class="pilcrow">¶</a></p>
 <p id="section-5.1-9">The following media types MUST be used as the Content-Type of the <code>POST</code> request
@@ -1998,7 +2040,7 @@ and the response.<a href="#section-5.1-9" class="pilcrow">¶</a></p>
           <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
             <tr>
-              <th class="text-left" rowspan="1" colspan="1">Message type<br>(per operation)</th>
+              <th class="text-left" rowspan="1" colspan="1">Message type (per operation)</th>
               <th class="text-left" rowspan="1" colspan="1">Media type(s)</th>
               <th class="text-left" rowspan="1" colspan="1">Reference</th>
             </tr>
@@ -2021,31 +2063,18 @@ and the response.<a href="#section-5.1-9" class="pilcrow">¶</a></p>
           </tbody>
         </table>
 <p id="section-5.1-11">The following example shows a nonce request and nonce response message exchange without
-transmitting optional parameters in the request:<a href="#section-5.1-11" class="pilcrow">¶</a></p>
+transmitting optional parameters in the request. The end entity sends the following
+request:<a href="#section-5.1-11" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-5.1-12">
 <pre>
 GET /.well-known/est/getnonce HTTP/1.1
-
-HTTP/1.1 200 OK
-Cache-Control: no-store
-Content-Type: application/est-attestation-freshness+json
-
-{
-  "nonce": "MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI",
-  "expiry": 600
-}
+Host: est.example.com
+Accept: application/est-attestation-freshness+json
 </pre><a href="#section-5.1-12" class="pilcrow">¶</a>
 </div>
-<p id="section-5.1-13">The following example shows a nonce request and nonce response message exchange:<a href="#section-5.1-13" class="pilcrow">¶</a></p>
+<p id="section-5.1-13">The EST server responds with:<a href="#section-5.1-13" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-5.1-14">
 <pre>
-POST /.well-known/est/getnonce HTTP/1.1
-Content-Type: application/est-attestation-freshness+json
-
-{
-  "len": 32
-}
-
 HTTP/1.1 200 OK
 Cache-Control: no-store
 Content-Type: application/est-attestation-freshness+json
@@ -2056,17 +2085,45 @@ Content-Type: application/est-attestation-freshness+json
 }
 </pre><a href="#section-5.1-14" class="pilcrow">¶</a>
 </div>
-<p id="section-5.1-15">To ensure that the nonce request and response messages are associated with the subsequent
+<p id="section-5.1-15">The following example shows a nonce request and nonce response message exchange in
+which the end entity uses the <code>POST</code> method to request a nonce with a length of
+32 bytes. The end entity sends the following request:<a href="#section-5.1-15" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.1-16">
+<pre>
+POST /.well-known/est/getnonce HTTP/1.1
+Host: est.example.com
+Accept: application/est-attestation-freshness+json
+Content-Type: application/est-attestation-freshness+json
+
+{
+  "len": 32
+}
+</pre><a href="#section-5.1-16" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-17">The EST server responds with:<a href="#section-5.1-17" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.1-18">
+<pre>
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/est-attestation-freshness+json
+
+{
+  "nonce": "MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI",
+  "expiry": 600
+}
+</pre><a href="#section-5.1-18" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-19">To ensure that the nonce request and response messages are associated with the subsequent
 request and response messages used to transmit the CSR, the EST server MUST use a
 session-maintenance mechanism that binds the nonce request and response messages to the
 subsequent request and response messages used to transmit the CSR. This can be achieved
-by using the same TLS session or by using an HTTP state mechanism, such as cookies,
-when EST is transferred over HTTPS. If the EST server cannot associate the CSR
+by using the same Transport Layer Security (TLS) connection or by using an HTTP state
+mechanism, such as cookies <span>[<a href="#RFC6265" class="cite xref">RFC6265</a>]</span>, when EST is transferred over HTTPS. If the EST server cannot associate the CSR
 with the prior nonce request and response messages, it MUST NOT treat the CSR as
 associated with the previously provided nonce. In case an end entity wants to request
 multiple certificates and therefore needs multiple nonces, the end entity MUST
 request a new nonce only after the previous CSR has been processed. Concurrent,
-interleaved transactions are not supported.<a href="#section-5.1-15" class="pilcrow">¶</a></p>
+interleaved transactions are not supported.<a href="#section-5.1-19" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="EST-coaps">
@@ -2106,13 +2163,13 @@ values. Their CBOR encoding is defined by the OID in the corresponding
 </li>
         </ul>
 <p id="section-5.2-5">If the nonce request message was successful, the EST server MUST respond to a GET
-request with a code 2.05 and to a POST request with code 2.04 and the
-nonce response message content MUST be encoded as a CBOR map.
-The code 2.05 or code 2.04 MUST also be used if the nonce is a zero-length
-byte string.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
+request with a code 2.05 (Content) and to a POST request with a code 2.04
+(Changed), and the nonce response message content MUST be encoded as a CBOR map.
+The code 2.05 (Content) or 2.04 (Changed) MUST also be used if the nonce is a
+zero-length byte string.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
 <p id="section-5.2-6">The EST server MUST include a Max-Age Option with the value 0 in the nonce
 response to disable CoAP-level caching.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
-<p id="section-5.2-7">In the event of a possible error, the EST server MUST respond with a code
+<p id="section-5.2-7">In the event of an error, the EST server MUST respond with a code
 4.00 (Bad Request) and MUST omit the nonce response message content. If the
 nonce request message has been made correctly, but the EST server is unable or
 unwilling to provide the requested nonce, it MUST respond with a code 5.03
@@ -2124,7 +2181,7 @@ Content-Format and Accept options as specified in <span>[<a href="#RFC9148" clas
           <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
             <tr>
-              <th class="text-left" rowspan="1" colspan="1">Message type<br>(per operation)</th>
+              <th class="text-left" rowspan="1" colspan="1">Message type (per operation)</th>
               <th class="text-left" rowspan="1" colspan="1">Media type</th>
               <th class="text-left" rowspan="1" colspan="1">Reference</th>
             </tr>
@@ -2144,7 +2201,7 @@ request and response messages used to transmit the CSR, the EST server MUST use 
 session-maintenance mechanism that binds the nonce request and response messages to the
 subsequent request and response messages used to transmit the CSR. CoAP does not define
 HTTP cookies. This association can be achieved by using the same secure CoAP security
-association, such as the same DTLS connection, or by using an integrity-protected CoAP
+association, such as the same Datagram Transport Layer Security (DTLS) connection, or by using an integrity-protected CoAP
 mechanism that carries server-generated opaque state, such as the Echo option defined in
 <span>[<a href="#RFC9175" class="cite xref">RFC9175</a>]</span>. If the EST server cannot associate the CSR with the prior
 nonce request and response messages, it MUST NOT treat the CSR as associated with the
@@ -2162,11 +2219,15 @@ interleaved transactions are not supported.<a href="#section-5.2-10" class="pilc
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-use-with-cmc" class="section-name selfRef">Use with CMC</a>
       </h2>
 <p id="section-6-1">The nonce request and nonce response message content is conveyed as ASN.1,
-see <a href="#ASN.1" class="auto internal xref">Section 3.1</a>, as CMC Controls in a Full PKI Request, see
-<span><a href="https://rfc-editor.org/rfc/rfc10002#section-6" class="relref">Section 6</a> of [<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>. The received nonce can be
+see <a href="#ASN.1" class="auto internal xref">Section 3.1</a>, in CMC controls, see <span><a href="https://rfc-editor.org/rfc/rfc10002#section-6" class="relref">Section 6</a> of [<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>. The nonce request
+control is carried in a Full PKI Request, see <span><a href="https://rfc-editor.org/rfc/rfc10002#section-3.2" class="relref">Section 3.2</a> of [<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>, and the
+nonce response control is carried in a Full PKI Response, see
+<span><a href="https://rfc-editor.org/rfc/rfc10002#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>. The received nonce can be
 used for a CSR to be transferred in a Full PKI Request. A Simple PKI Request
 cannot be used because it cannot carry the required transaction identifier.<a href="#section-6-1" class="pilcrow">¶</a></p>
-<p id="section-6-2">To transfer the controls, the content type <code>id-data</code> SHOULD be used.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-2">As specified in <span>[<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>, the Full PKI Request and the Full PKI Response are
+encapsulated in SignedData or AuthenticatedData with the encapsulated content
+types <code>id-cct-PKIData</code> and <code>id-cct-PKIResponse</code>, respectively.<a href="#section-6-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-6-3">
 <pre>
 cmc-nonceReq CMC-CONTROL ::=
@@ -2178,23 +2239,30 @@ cmc-nonceResp CMC-CONTROL ::=
 id-cmc-nonceResp OBJECT IDENTIFIER ::= { id-cmc TBD5 }
 </pre><a href="#section-6-3" class="pilcrow">¶</a>
 </div>
-<p id="section-6-4">The following example shows the nonce request and nonce response message content:<a href="#section-6-4" class="pilcrow">¶</a></p>
+<p id="section-6-4">The following example shows the nonce request and nonce response message content
+using SignedData:<a href="#section-6-4" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-6-5">
 <pre>
-ContentInfo.contentType = id-data
+ContentInfo.contentType = id-signedData
 ContentInfo.content
-   controlSequence
-      {101, id-cmc-transactionId, 10132985123483401}
-      {102, id-cmc-senderNonce, 10001}
-      {103, id-cmc-nonceReq, &lt;NonceRequest&gt;}
+   SignedData.encapContentInfo
+      eContentType = id-cct-PKIData
+      eContent
+         controlSequence
+            {101, id-cmc-transactionId, 10132985123483401}
+            {102, id-cmc-senderNonce, 10001}
+            {103, id-cmc-nonceReq, &lt;NonceRequest&gt;}
 
-ContentInfo.contentType = id-data
+ContentInfo.contentType = id-signedData
 ContentInfo.content
-   controlSequence
-      {101, id-cmc-transactionId, 10132985123483401}
-      {102, id-cmc-senderNonce, 10005}
-      {103, id-cmc-recipientNonce, 10001}
-      {104, id-cmc-nonceResp, &lt;NonceResponse&gt;}
+   SignedData.encapContentInfo
+      eContentType = id-cct-PKIResponse
+      eContent
+         controlSequence
+            {101, id-cmc-transactionId, 10132985123483401}
+            {102, id-cmc-senderNonce, 10005}
+            {103, id-cmc-recipientNonce, 10001}
+            {104, id-cmc-nonceResp, &lt;NonceResponse&gt;}
 </pre><a href="#section-6-5" class="pilcrow">¶</a>
 </div>
 <p id="section-6-6">To ensure that the nonce request and response messages are associated with the subsequent
@@ -2207,8 +2275,8 @@ request with its corresponding response, but they do not replace the transaction
 used to associate the nonce exchange with the subsequent CSR exchange.<a href="#section-6-6" class="pilcrow">¶</a></p>
 <p id="section-6-7">In the event of an error, or if the CMC server is unable or unwilling to provide
 the requested nonce, the CMC server MAY return status information about the
-request using either an
-Extended CMC Status Info Control or a CMC Status Info Control, as defined in
+request using either an Extended CMC Status Info Control or a CMC Status Info
+Control, as defined in
 <span><a href="https://rfc-editor.org/rfc/rfc10002#section-6.1" class="relref">Section 6.1</a> of [<a href="#RFC10002" class="cite xref">RFC10002</a>]</span>.<a href="#section-6-7" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2262,7 +2330,7 @@ Segments" registry <span>[<a href="#RFC9811" class="cite xref">RFC9811</a>]</spa
           <h4 id="name-information-type">
 <a href="#section-7.1.2" class="section-number selfRef">7.1.2. </a><a href="#name-information-type" class="section-name selfRef">Information Type</a>
           </h4>
-<p id="section-7.1.2-1">IANA is requested to register the following object identifier in the
+<p id="section-7.1.2-1">IANA is requested to register the following object identifiers in the
 "SMI Security for PKIX CMP Information Types" registry
 (1.3.6.1.5.5.7.4):<a href="#section-7.1.2-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-7">
@@ -2301,7 +2369,7 @@ Segments" registry <span>[<a href="#RFC9811" class="cite xref">RFC9811</a>]</spa
           <h4 id="name-well-known-uri-path-segment-2">
 <a href="#section-7.2.1" class="section-number selfRef">7.2.1. </a><a href="#name-well-known-uri-path-segment-2" class="section-name selfRef">Well-Known URI Path Segment</a>
           </h4>
-<p id="section-7.2.1-1">This document defines a new protocol registry group entitled "Enrollment over Secure
+<p id="section-7.2.1-1">IANA is requested to create a new registry group entitled "Enrollment over Secure
 Transport (EST)" (at <a href="https://www.iana.org/assignments/est">https://www.iana.org/assignments/est</a>) with a new "EST
 Well-Known URI Path Segments" registry for path segments below the
 <code>/.well-known/est</code> URI <span>[<a href="#RFC8615" class="cite xref">RFC8615</a>]</span>. The registry contains three columns: Path
@@ -2761,14 +2829,15 @@ identification syntax is defined for "application/cbor".<a href="#section-7.2.3-
 <a href="#section-7.2.4" class="section-number selfRef">7.2.4. </a><a href="#name-coap-content-format" class="section-name selfRef">CoAP Content-Format</a>
           </h4>
 <p id="section-7.2.4-1">IANA is requested to register the following Content-Format in the "CoAP
-Content-Formats" subregistry within the "CoRE Parameters" registry
-<span>[<a href="#RFC7252" class="cite xref">RFC7252</a>]</span>. This registration uses the IETF Review or IESG Approval range
+Content-Formats" registry within the "Constrained RESTful Environments (CoRE)
+Parameters" registry group <span>[<a href="#RFC7252" class="cite xref">RFC7252</a>]</span>. This registration uses the IETF Review or IESG Approval range
 defined for that registry.<a href="#section-7.2.4-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-9">
             <caption><a href="#table-9" class="selfRef">Table 9</a></caption>
 <thead>
               <tr>
-                <th class="text-left" rowspan="1" colspan="1">Media Type</th>
+                <th class="text-left" rowspan="1" colspan="1">Content Type</th>
+                <th class="text-left" rowspan="1" colspan="1">Content Coding</th>
                 <th class="text-left" rowspan="1" colspan="1">ID</th>
                 <th class="text-left" rowspan="1" colspan="1">Reference</th>
               </tr>
@@ -2776,6 +2845,7 @@ defined for that registry.<a href="#section-7.2.4-1" class="pilcrow">¶</a></p>
             <tbody>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">application/est-attestation-freshness+cbor</td>
+                <td class="text-left" rowspan="1" colspan="1">-</td>
                 <td class="text-left" rowspan="1" colspan="1">TBD3</td>
                 <td class="text-left" rowspan="1" colspan="1">This-RFC</td>
               </tr>
@@ -2795,7 +2865,7 @@ defined for that registry.<a href="#section-7.2.4-1" class="pilcrow">¶</a></p>
           <h4 id="name-control">
 <a href="#section-7.3.1" class="section-number selfRef">7.3.1. </a><a href="#name-control" class="section-name selfRef">Control</a>
           </h4>
-<p id="section-7.3.1-1">IANA is requested to register the following object identifier in the
+<p id="section-7.3.1-1">IANA is requested to register the following object identifiers in the
 "SMI Security for PKIX CMC Controls" registry (1.3.6.1.5.5.7.7):<a href="#section-7.3.1-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-10">
             <caption><a href="#table-10" class="selfRef">Table 10</a></caption>
@@ -2865,7 +2935,7 @@ OID is defined in <a href="#asn1" class="auto internal xref">Appendix B</a>.<a h
       </h2>
 <p id="section-8-1">When the CA/RA is requested to provide a nonce to an end entity, it
 can generate the nonce locally or obtain it through an interaction
-with the Verifier. According to the IETF RATS architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span>,
+with the Verifier. According to the RATS Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span>,
 the Verifier is responsible for validating Evidence about an Attester
 and generating Attestation Results for use by a Relying Party.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <p id="section-8-2">A non-empty nonce MUST contain a random byte sequence with at least 64
@@ -2878,8 +2948,8 @@ use, as specific nonce lengths may be required by the end entity. This
 specification assumes that the CA/RA possesses knowledge, either
 out-of-band or through the len field in the nonce request message,
 regarding the required nonce length for the attestation technology.
-Nonces of incorrect length may cause the attestation to fail.<a href="#section-8-3" class="pilcrow">¶</a></p>
-<p id="section-8-4">For instance, the PSA attestation token <span>[<a href="#RFC9783" class="cite xref">RFC9783</a>]</span>
+Nonces of incorrect length may cause the attestation procedure to fail.<a href="#section-8-3" class="pilcrow">¶</a></p>
+<p id="section-8-4">For instance, the Platform Security Architecture (PSA) attestation token <span>[<a href="#RFC9783" class="cite xref">RFC9783</a>]</span>
 supports nonce lengths of 32, 48, and 64 bytes. Other attestation
 technologies employ nonces of similar lengths.<a href="#section-8-4" class="pilcrow">¶</a></p>
 <p id="section-8-5">The end entity MUST use the received nonce if the attestation technology
@@ -2893,32 +2963,29 @@ selected type when invoking the attestation technology. Such information
 MAY include parameters or metadata needed to apply, identify, or validate
 a deterministic nonce transformation defined by the attestation statement
 type.<a href="#section-8-6" class="pilcrow">¶</a></p>
-<p id="section-8-7">While this specification does not address the semantics of the attestation API
-or the underlying software/hardware architecture, the API returns Evidence from
-the Attester or Attestation Result from the Verifyer in a format specific to the attestation technology used and
-identified by the <code>AttestationStatement</code> type. The returned Evidence or Attestation Result is encapsulated
+<p id="section-8-7">This specification does not address the semantics of the application programming
+interface (API) used to interact with the Attester or the Verifier, or the underlying
+software/hardware architecture. This API returns Evidence from the Attester or an
+Attestation Result from the Verifier in a format specific to the attestation
+technology used and identified by the <code>AttestationStatement</code> type. The returned Evidence or Attestation Result is encapsulated
 in the <code>AttestationStatement</code> within the <code>AttestationBundle</code> carried in the CSR, as
 defined in <span>[<a href="#I-D.ietf-lamps-csr-attestation" class="cite xref">I-D.ietf-lamps-csr-attestation</a>]</span>. The software generating the CSR
 treats the attestation statement payload as an opaque blob and does not
-interpret its format. It is crucial to note that the nonce is included in the
-Attestation, either implicitly or explicitly, and MUST NOT be conveyed in CSR
+interpret its format. The nonce is included in the
+attestation statement, either implicitly or explicitly, and MUST NOT be conveyed in CSR
 structures outside of the attestation statement payload.<a href="#section-8-7" class="pilcrow">¶</a></p>
-<p id="section-8-8">The freshness established by a nonce applies to the Attestation
+<p id="section-8-8">The freshness established by a nonce applies to the attestation statement
 to which the nonce is bound, according to the applicable attestation
 technology. This specification does not assign independent freshness semantics
-to the individual claims contained in Attestations. Whether
-a claim represents current state, historical state, configuration state, or
+to the individual Claims contained in attestation statements. Whether
+a Claim represents current state, historical state, configuration state, or
 measurement results is determined by the attestation technology, the
 applicable appraisal policy, and the processing rules of the Verifier or
-Relying Party. This specification does not assign independent freshness semantics
-to other claims contained in the Attestations. The interpretation of any other claim,
-including whether it represents current state, historical state, configuration
-state, or measurement results, is defined by the attestation technology, the
-appraisal policy, and the Verifier or Relying Party processing rules.<a href="#section-8-8" class="pilcrow">¶</a></p>
+Relying Party.<a href="#section-8-8" class="pilcrow">¶</a></p>
 <p id="section-8-9">Using nonces causes the CA/RA to create state for outstanding
 freshness challenges. This state increases the attack surface for denial-of-service
 attacks, for example by causing the CA/RA to allocate memory for many
-nonce requests that never result in corresponding Attestation. The CA/RA SHOULD
+nonce requests that never result in corresponding attestation statements. The CA/RA SHOULD
 reduce this exposure by limiting nonce lifetimes, bounding the number of
 outstanding nonces, applying rate limits, associating nonce state with an
 authenticated or otherwise constrained requester where possible, and promptly
@@ -2943,13 +3010,12 @@ type-specific request or response information conveyed
 together with the nonce can reveal privacy-sensitive or
 deployment-sensitive information, such as platform topology, certificate
 identifiers, or measurement selections.<a href="#section-9-2" class="pilcrow">¶</a></p>
-<p id="section-9-3"><span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> defines the IETF remote attestation architecture and
-extensively discusses nonce-based freshness. Specific attestation
+<p id="section-9-3">The RATS Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> extensively discusses nonce-based freshness. Specific attestation
 technology specifications such as <span>[<a href="#RFC9711" class="cite xref">RFC9711</a>]</span> and <span>[<a href="#RFC9783" class="cite xref">RFC9783</a>]</span> offer
 guidance on replay protection using nonces. This document defers specific
 recommendations to those specifications.<a href="#section-9-3" class="pilcrow">¶</a></p>
-<p id="section-9-4">If an attestation technology or Composite Attester profile transforms a
-received nonce before embedding it in Attestations, that transformation MUST
+<p id="section-9-4">If an attestation technology or composite device profile transforms a
+received nonce before embedding it in attestation statements, that transformation MUST
 be deterministic and MUST preserve at least the minimum entropy required
 by the attestation technology. The defining specification MUST ensure
 that the Verifier has enough information to reconstruct or validate the
@@ -3038,9 +3104,17 @@ protocol.<a href="#section-9-5" class="pilcrow">¶</a></p>
         <dd>
 <span class="refAuthor">Amsüss, C.</span>, <span class="refAuthor">Preuß Mattsson, J.</span>, and <span class="refAuthor">G. Selander</span>, <span class="refTitle">"Constrained Application Protocol (CoAP): Echo, Request-Tag, and Token Processing"</span>, <span class="seriesInfo">RFC 9175</span>, <span class="seriesInfo">DOI 10.17487/RFC9175</span>, <time datetime="2022-02" class="refDate">February 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9175">https://www.rfc-editor.org/rfc/rfc9175</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC9334">[RFC9334]</dt>
+        <dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Thaler, D.</span>, <span class="refAuthor">Richardson, M.</span>, <span class="refAuthor">Smith, N.</span>, and <span class="refAuthor">W. Pan</span>, <span class="refTitle">"Remote ATtestation procedureS (RATS) Architecture"</span>, <span class="seriesInfo">RFC 9334</span>, <span class="seriesInfo">DOI 10.17487/RFC9334</span>, <time datetime="2023-01" class="refDate">January 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9334">https://www.rfc-editor.org/rfc/rfc9334</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC9482">[RFC9482]</dt>
         <dd>
 <span class="refAuthor">Sahni, M., Ed.</span> and <span class="refAuthor">S. Tripathi, Ed.</span>, <span class="refTitle">"Constrained Application Protocol (CoAP) Transfer for the Certificate Management Protocol"</span>, <span class="seriesInfo">RFC 9482</span>, <span class="seriesInfo">DOI 10.17487/RFC9482</span>, <time datetime="2023-11" class="refDate">November 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9482">https://www.rfc-editor.org/rfc/rfc9482</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9741">[RFC9741]</dt>
+        <dd>
+<span class="refAuthor">Bormann, C.</span>, <span class="refTitle">"Concise Data Definition Language (CDDL): Additional Control Operators for the Conversion and Processing of Text"</span>, <span class="seriesInfo">RFC 9741</span>, <span class="seriesInfo">DOI 10.17487/RFC9741</span>, <time datetime="2025-03" class="refDate">March 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9741">https://www.rfc-editor.org/rfc/rfc9741</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9810">[RFC9810]</dt>
         <dd>
@@ -3071,17 +3145,9 @@ protocol.<a href="#section-9-5" class="pilcrow">¶</a></p>
 <a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
-<dt id="I-D.ietf-rats-msg-wrap">[I-D.ietf-rats-msg-wrap]</dt>
-        <dd>
-<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Smith, N.</span>, <span class="refAuthor">Fossati, T.</span>, <span class="refAuthor">Tschofenig, H.</span>, and <span class="refAuthor">D. Glaze</span>, <span class="refTitle">"RATS Conceptual Messages Wrapper (CMW)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-rats-msg-wrap-23</span>, <time datetime="2025-12-11" class="refDate">11 December 2025</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-rats-msg-wrap-23">https://datatracker.ietf.org/doc/html/draft-ietf-rats-msg-wrap-23</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="I-D.ietf-rats-reference-interaction-models">[I-D.ietf-rats-reference-interaction-models]</dt>
         <dd>
 <span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Eckel, M.</span>, <span class="refAuthor">Pan, W.</span>, and <span class="refAuthor">E. Voit</span>, <span class="refTitle">"Reference Interaction Models for Remote Attestation Procedures"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-rats-reference-interaction-models-20</span>, <time datetime="2026-10-28" class="refDate">28 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-rats-reference-interaction-models-20">https://datatracker.ietf.org/doc/html/draft-ietf-rats-reference-interaction-models-20</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.richardson-rats-composite-attesters">[I-D.richardson-rats-composite-attesters]</dt>
-        <dd>
-<span class="refAuthor">Richardson, M.</span>, <span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Deshpande, Y.</span>, and <span class="refAuthor">T. Fossati</span>, <span class="refTitle">"Taxonomy of Composite Attesters"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-richardson-rats-composite-attesters-05</span>, <time datetime="2026-08-31" class="refDate">31 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-richardson-rats-composite-attesters-05">https://datatracker.ietf.org/doc/html/draft-richardson-rats-composite-attesters-05</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC2986">[RFC2986]</dt>
         <dd>
@@ -3091,13 +3157,13 @@ protocol.<a href="#section-9-5" class="pilcrow">¶</a></p>
         <dd>
 <span class="refAuthor">Schaad, J.</span>, <span class="refTitle">"Internet X.509 Public Key Infrastructure Certificate Request Message Format (CRMF)"</span>, <span class="seriesInfo">RFC 4211</span>, <span class="seriesInfo">DOI 10.17487/RFC4211</span>, <time datetime="2005-09" class="refDate">September 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4211">https://www.rfc-editor.org/rfc/rfc4211</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC6265">[RFC6265]</dt>
+        <dd>
+<span class="refAuthor">Barth, A.</span>, <span class="refTitle">"HTTP State Management Mechanism"</span>, <span class="seriesInfo">RFC 6265</span>, <span class="seriesInfo">DOI 10.17487/RFC6265</span>, <time datetime="2011-04" class="refDate">April 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6265">https://www.rfc-editor.org/rfc/rfc6265</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC8295">[RFC8295]</dt>
         <dd>
 <span class="refAuthor">Turner, S.</span>, <span class="refTitle">"EST (Enrollment over Secure Transport) Extensions"</span>, <span class="seriesInfo">RFC 8295</span>, <span class="seriesInfo">DOI 10.17487/RFC8295</span>, <time datetime="2018-01" class="refDate">January 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8295">https://www.rfc-editor.org/rfc/rfc8295</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9334">[RFC9334]</dt>
-        <dd>
-<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Thaler, D.</span>, <span class="refAuthor">Richardson, M.</span>, <span class="refAuthor">Smith, N.</span>, and <span class="refAuthor">W. Pan</span>, <span class="refTitle">"Remote ATtestation procedureS (RATS) Architecture"</span>, <span class="seriesInfo">RFC 9334</span>, <span class="seriesInfo">DOI 10.17487/RFC9334</span>, <time datetime="2023-01" class="refDate">January 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9334">https://www.rfc-editor.org/rfc/rfc9334</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9483">[RFC9483]</dt>
         <dd>
@@ -3112,8 +3178,12 @@ protocol.<a href="#section-9-5" class="pilcrow">¶</a></p>
 <span class="refAuthor">Lundblade, L.</span>, <span class="refAuthor">Mandyam, G.</span>, <span class="refAuthor">O'Donoghue, J.</span>, and <span class="refAuthor">C. Wallace</span>, <span class="refTitle">"The Entity Attestation Token (EAT)"</span>, <span class="seriesInfo">RFC 9711</span>, <span class="seriesInfo">DOI 10.17487/RFC9711</span>, <time datetime="2025-04" class="refDate">April 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9711">https://www.rfc-editor.org/rfc/rfc9711</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9783">[RFC9783]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Tschofenig, H.</span>, <span class="refAuthor">Frost, S.</span>, <span class="refAuthor">Brossard, M.</span>, <span class="refAuthor">Shaw, A.</span>, and <span class="refAuthor">T. Fossati</span>, <span class="refTitle">"Arm's Platform Security Architecture (PSA) Attestation Token"</span>, <span class="seriesInfo">RFC 9783</span>, <span class="seriesInfo">DOI 10.17487/RFC9783</span>, <time datetime="2025-06" class="refDate">June 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9783">https://www.rfc-editor.org/rfc/rfc9783</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9999">[RFC9999]</dt>
+      <dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Smith, N.</span>, <span class="refAuthor">Fossati, T.</span>, and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"Remote ATtestation procedureS (RATS) Conceptual Message Wrapper (CMW)"</span>, <span class="seriesInfo">RFC 9999</span>, <span class="seriesInfo">DOI 10.17487/RFC9999</span>, <time datetime="2026-07" class="refDate">July 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9999">https://www.rfc-editor.org/rfc/rfc9999</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -3208,26 +3278,28 @@ unsigned PCR values are conveyed later as Evidence and are not part of
 &lt;CODE BEGINS&gt;
 
 Att-Fresh-Req
-  { iso(1) identified-organization(3) dod(6) internet(1)
-  security(5) mechanisms(5) pkix(7) id-mod(0)
-  id-mod-att-fresh-req (TBDMOD) }
+    { iso(1) identified-organization(3) dod(6) internet(1)
+      security(5) mechanisms(5) pkix(7) id-mod(0)
+      id-mod-att-fresh-req(TBDMOD) }
 
 DEFINITIONS IMPLICIT TAGS ::=
 BEGIN
+
 EXPORTS ALL;
+
 IMPORTS
 
 id-it
-  FROM PKIXCMP-2023
-    { iso(1) identified-organization(3) dod(6) internet(1)
-      security(5) mechanisms(5) pkix(7) id-mod(0)
-      id-mod-cmp2023-02(116) }
+    FROM PKIXCMP-2023
+        { iso(1) identified-organization(3) dod(6) internet(1)
+          security(5) mechanisms(5) pkix(7) id-mod(0)
+          id-mod-cmp2023-02(116) }
 
 id-cmc, CMC-CONTROL
-FROM EnrollmentMessageSyntax-2025
-   { iso(1) identified-organization(3) dod(6) internet(1)
-     security(5) mechanisms(5) pkix(7) id-mod(0)
-     id-mod-enrollMsgSyntax-2025(124) }
+    FROM EnrollmentMessageSyntax-2025
+        { iso(1) identified-organization(3) dod(6) internet(1)
+          security(5) mechanisms(5) pkix(7) id-mod(0)
+          id-mod-enrollMsgSyntax-2025(124) }
 
 ;
 
@@ -3236,66 +3308,68 @@ FROM EnrollmentMessageSyntax-2025
 ATTESTATION-NONCE-REQUEST ::= TYPE-IDENTIFIER
 
 AttestationNonceRequestSet ATTESTATION-NONCE-REQUEST ::= {
-   ... -- None defined in this document --
+    ... -- None defined in this document --
 }
 
 ATTESTATION-NONCE-RESPONSE ::= TYPE-IDENTIFIER
 
 AttestationNonceResponseSet ATTESTATION-NONCE-RESPONSE ::= {
-   ... -- None defined in this document --
+    ... -- None defined in this document --
 }
 
 NonceRequestTypeInfo ::= SEQUENCE {
-    type ATTESTATION-NONCE-REQUEST.&amp;id(
-                 {AttestationNonceRequestSet}),
+    type         ATTESTATION-NONCE-REQUEST.&amp;id(
+                     {AttestationNonceRequestSet}),
     -- identifies the nonce-request syntax for the selected
     --   attestation statement type
-    reqInfo  ATTESTATION-NONCE-REQUEST.&amp;Type(
-                 {AttestationNonceRequestSet}{@type}) OPTIONAL
+    reqInfo      ATTESTATION-NONCE-REQUEST.&amp;Type(
+                     {AttestationNonceRequestSet}{@type}) OPTIONAL
     -- contains type-specific nonce-request information
 }
 
 NonceResponseTypeInfo ::= SEQUENCE {
-    type ATTESTATION-NONCE-RESPONSE.&amp;id(
-                 {AttestationNonceResponseSet}),
+    type         ATTESTATION-NONCE-RESPONSE.&amp;id(
+                     {AttestationNonceResponseSet}),
     -- identifies the nonce-response syntax for the selected
     --   attestation statement type
-    respInfo ATTESTATION-NONCE-RESPONSE.&amp;Type(
-                 {AttestationNonceResponseSet}{@type}) OPTIONAL
+    respInfo     ATTESTATION-NONCE-RESPONSE.&amp;Type(
+                     {AttestationNonceResponseSet}{@type}) OPTIONAL
     -- contains type-specific nonce-response information
 }
 
- NonceRequest ::= SEQUENCE {
-    len      INTEGER (8..64) OPTIONAL,
+NonceRequest ::= SEQUENCE {
+    len          INTEGER (8..64) OPTIONAL,
     -- indicates the desired length of the requested nonce
-    reqTypeInfo NonceRequestTypeInfo OPTIONAL
- }
+    reqTypeInfo  NonceRequestTypeInfo OPTIONAL
+}
 
- NonceResponse ::= SEQUENCE {
-    nonce    OCTET STRING (SIZE(0 | 8..64)),
+NonceResponse ::= SEQUENCE {
+    nonce        OCTET STRING (SIZE(0 | 8..64)),
     -- contains the nonce, preferably of length len
     -- a zero-length OCTET STRING indicates that no proof of
     --   freshness is required
-    expiry   INTEGER (0..MAX) OPTIONAL,
+    expiry       INTEGER (0..MAX) OPTIONAL,
     -- hint indicating how long in seconds the nonce issuer
     --   expects the nonce to remain acceptable
     respTypeInfo NonceResponseTypeInfo OPTIONAL
- }
- id-it-nonceRequest OBJECT IDENTIFIER ::= { id-it TBD1 }
-    NonceRequestValue ::= NonceRequest
+}
 
- id-it-nonceResponse OBJECT IDENTIFIER ::= { id-it TBD2 }
-    NonceResponseValue ::= NonceResponse
+id-it-nonceRequest OBJECT IDENTIFIER ::= { id-it TBD1 }
+NonceRequestValue ::= NonceRequest
 
- cmc-nonceReq CMC-CONTROL ::=
-     { NonceRequest IDENTIFIED BY id-cmc-nonceReq }
- id-cmc-nonceReq OBJECT IDENTIFIER ::= { id-cmc TBD4 }
+id-it-nonceResponse OBJECT IDENTIFIER ::= { id-it TBD2 }
+NonceResponseValue ::= NonceResponse
 
- cmc-nonceResp CMC-CONTROL ::=
-     { NonceResponse IDENTIFIED BY id-cmc-nonceResp }
- id-cmc-nonceResp OBJECT IDENTIFIER ::= { id-cmc TBD5 }
+cmc-nonceReq CMC-CONTROL ::=
+    { NonceRequest IDENTIFIED BY id-cmc-nonceReq }
+id-cmc-nonceReq OBJECT IDENTIFIER ::= { id-cmc TBD4 }
+
+cmc-nonceResp CMC-CONTROL ::=
+    { NonceResponse IDENTIFIED BY id-cmc-nonceResp }
+id-cmc-nonceResp OBJECT IDENTIFIER ::= { id-cmc TBD5 }
 
 END
+
 &lt;CODE ENDS&gt;
 </pre><a href="#appendix-B-2" class="pilcrow">¶</a>
 </div>
